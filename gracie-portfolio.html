@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Gracie Deng · Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=VT323&family=Caveat:wght@600;700&family=Libre+Caslon+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EB;--accent:#000DCC;--accent2:#444AA0;--card:#F7F6F1;--ink:#383838;--ink-dark:#222;--titlebar:#B6CBFA;--titlebar-active:#DDE2ED;--grid-size:24px;--border:2.5px solid var(--accent)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;user-select:none}
+
+/* Boot screen */
+#boot-screen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);transition:opacity .3s ease}
+#boot-screen.fade-out{opacity:0;pointer-events:none}
+.boot-box{text-align:center}
+.boot-progress-track{width:260px;height:18px;background:#e0ddd5;border:2px inset #b0ada5;border-radius:2px;overflow:hidden;box-shadow:inset 1px 1px 0 #999691}
+.boot-progress-bar{height:100%;width:0;background:linear-gradient(90deg,#0000a8,#0000dc,#0000a8);background-size:200% 100%;animation:boot-stripe .6s linear infinite}
+@keyframes boot-stripe{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.boot-text{font-family:'VT323',monospace;font-size:14px;color:#000DCC;margin-top:16px;letter-spacing:.15em}
+.desktop{position:relative;width:100vw;height:100vh;overflow:hidden;background-color:var(--bg);background-image:linear-gradient(to right,color-mix(in srgb,var(--accent)8%,transparent)1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--accent)8%,transparent)1px,transparent 1px);background-size:var(--grid-size) var(--grid-size)}
+.win{position:absolute;display:flex;flex-direction:column;border:var(--border);filter:url(#rough-edge);z-index:10;box-shadow:3px 3px 0 color-mix(in srgb,var(--accent)10%,transparent)}
+.win:hover:not(.dragging):not(.no-hover){transform:rotate(-8deg)}
+.win.dragging{transition:none!important;z-index:100;cursor:grabbing}
+
+.win-titlebar{display:flex;align-items:center;height:28px;min-height:28px;padding:0 6px;background:var(--titlebar);border-bottom:2.5px solid var(--accent);cursor:grab}
+.win-titlebar.dragging{cursor:grabbing;background:var(--titlebar-active)}
+.win-titlebar .title-text{flex:1;font-family:'VT323',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.2em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-titlebar .win-btn{width:24px;height:22px;background:transparent;border:none;cursor:pointer;font-size:16px;font-weight:400;color:var(--accent);line-height:1;border-radius:0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+.win-titlebar .win-btn:hover{background:color-mix(in srgb,var(--accent)12%,transparent)}
+
+
+/* Maximized state for profile window */
+
+.win-body{flex:1;background:var(--card);overflow:hidden;position:relative}
+.win-body.scroll{overflow:auto}
+.win-body::-webkit-scrollbar{width:6px}
+.win-body::-webkit-scrollbar-track{background:var(--card)}
+.win-body::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent)30%,transparent)}
+.desktop-icon{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;width:110px;padding:6px;background:transparent;border:none;cursor:pointer;text-align:center;font-family:'VT323',monospace;z-index:5}
+.desktop-icon .icon-frame{position:relative;width:80px;height:64px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:32px;pointer-events:none}
+.desktop-icon .icon-label{padding:2px 4px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.16em;line-height:1.2;color:var(--ink-dark);pointer-events:none}
+.desktop-icon .tooltip{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);white-space:nowrap;padding:3px 10px;border-radius:999px;background:var(--accent);color:#fff;font-family:'IBM Plex Sans',system-ui;font-size:11pt;line-height:1.2;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none}
+.desktop-icon:hover .tooltip{opacity:1}
+.taskbar{position:fixed;bottom:0;left:0;right:0;height:32px;background:var(--titlebar);border-top:2.5px solid var(--accent);display:flex;align-items:center;padding:0 6px;z-index:999;filter:url(#rough-edge)}
+.taskbar .start-btn{background:var(--accent);color:#fff;border:none;font-family:'VT323',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.15em;padding:2px 12px;cursor:pointer;height:24px;line-height:24px}
+.taskbar .task-items{display:flex;gap:2px;margin-left:8px;flex:1}
+.taskbar .task-item{background:var(--card);border:1px solid color-mix(in srgb,var(--accent)25%,transparent);font-family:'VT323',monospace;font-size:10px;padding:2px 8px;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;height:24px;display:flex;align-items:center;color:var(--ink)}
+.taskbar .task-item.active{background:var(--titlebar-active)}
+.taskbar .clock{font-family:'VT323',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-dark);margin-left:auto}
+.profile-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.5);display:none;overflow-y:auto}
+.profile-overlay.show{display:block}
+.profile-window{position:relative;width:92%;max-width:1100px;margin:30px auto;border:2.5px solid var(--accent);filter:url(#rough-edge);background:#C0C0C0;box-shadow:4px 4px 0 rgba(0,0,0,0.3)}
+.profile-titlebar{display:flex;align-items:center;height:24px;min-height:24px;padding:0 4px;background:linear-gradient(90deg,var(--accent),var(--accent2));cursor:default}
+.profile-titlebar .sys-btn{width:18px;height:16px;background:var(--titlebar);border:1px outset var(--titlebar-active);cursor:pointer;font-size:9px;color:var(--ink-dark);font-family:'VT323',monospace;display:flex;align-items:center;justify-content:center;padding:0;margin:0 2px 0 0;flex-shrink:0;box-shadow:1px 1px 0 #fff inset,-1px -1px 0 #808080 inset}
+.profile-titlebar .sys-btn:active{border-style:inset;box-shadow:1px 1px 0 #666 inset,-1px -1px 0 #fff inset}
+.profile-titlebar .title-text{flex:1;font-family:'VT323',monospace;font-size:11px;color:#fff;letter-spacing:.1em;text-shadow:0 0 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px}
+.profile-titlebar .win-controls{display:flex;gap:2px;flex-shrink:0;margin-left:auto}
+.profile-titlebar .win-ctrl{width:18px;height:16px;background:var(--titlebar);border:1px outset var(--titlebar-active);cursor:pointer;font-size:8px;color:var(--ink-dark);font-family:'VT323',monospace;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:1px 1px 0 #fff inset,-1px -1px 0 #808080 inset}
+.profile-titlebar .win-ctrl:active{border-style:inset;box-shadow:1px 1px 0 #666 inset,-1px -1px 0 #fff inset}
+.profile-titlebar .win-ctrl.close{font-weight:700;font-size:10px}
+.profile-body{background:var(--bg);padding:30px 8%;overflow-y:auto}
+
+/* Tools popup — centered Win95 dialog */
+#tools-overlay-show{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.5);align-items:center;justify-content:center}
+#tools-overlay-show.show{display:flex}
+#tools-overlay-show .profile-window{width:1000px;max-width:95vw;max-height:85vh;margin:0;display:flex;flex-direction:column;background:#F4F1EB}
+#tools-overlay-show .profile-body{padding:0;background:#F4F1EB;overflow-y:auto}
+#tools-overlay-show .profile-body::-webkit-scrollbar{width:14px}
+#tools-overlay-show .profile-body::-webkit-scrollbar-track{background:var(--bg);border:1px solid #808080}
+#tools-overlay-show .profile-body::-webkit-scrollbar-thumb{background:var(--titlebar);border:1px solid #808080}
+#tools-overlay-show .profile-body::-webkit-scrollbar-button{background:var(--titlebar);border:1px outset #eee;height:14px}
+
+/* Toolkit header */
+.toolkit-header{padding:16px 18px 8px;border-bottom:1px solid color-mix(in srgb,var(--accent)15%,transparent)}
+.toolkit-header h2{font-family:'VT323',monospace;font-size:24px;letter-spacing:.15em;color:var(--accent);display:flex;align-items:center;gap:12px}
+.toolkit-header h2::before{content:'\2692\FE0F'}
+
+/* Toolkit skill list — flat list with inline tags */
+.toolkit-list{padding:4px 8px 10px}
+.toolkit-row{display:flex;align-items:center;padding:10px 18px;cursor:pointer;text-decoration:none;color:inherit}
+.toolkit-row:hover{background:#FCF9F3}
+.toolkit-name{font-family:'VT323',monospace;font-size:20px;color:var(--accent);font-weight:400;white-space:nowrap;flex-shrink:0;min-width:140px}
+.toolkit-desc{flex:1;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:15px;color:#888;white-space:nowrap;margin:0 14px}
+.toolkit-tags{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;flex-shrink:0;margin-left:auto}
+.toolkit-tag{background:#FCF9F3;color:#666;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:13px;padding:1px 10px;line-height:1.5;white-space:nowrap}
+
+/* Mobile: hide desc, show only name */
+@media (max-width:640px){
+  .toolkit-desc{display:none}
+}
+
+.profile-intro{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);transition:opacity .8s ease;min-height:300px}
+.profile-intro.hidden{opacity:0;pointer-events:none}
+.profile-intro .typing-title{font-family:'Libre Caslon Condensed','EB Garamond',Didot,'Times New Roman',serif;font-weight:700;font-size:clamp(52px,10vw,96px);color:var(--accent);filter:url(#rough-edge);min-height:1.3em;display:flex;align-items:center;letter-spacing:-2px}
+.profile-intro .typing-title .typed-cursor{display:inline-block;width:4px;height:1em;background:var(--accent);margin-left:4px;animation:blink-cursor .7s step-end infinite}
+.profile-intro .typing-title .typed-cursor.fast{animation:blink-cursor .25s step-end infinite}
+.greeting-line{font-family:'Libre Caslon Condensed','EB Garamond',Didot,'Times New Roman',serif;font-weight:700;font-size:clamp(48px,8vw,88px);color:var(--accent);letter-spacing:-2px;line-height:1.1;margin-bottom:20px;filter:url(#rough-edge)}
+@keyframes blink-cursor{50%{opacity:0}}
+.profile-content{opacity:1;transition:opacity .8s ease}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.ig-gallery-wrap{display:flex;flex-direction:column;height:100%}
+.ig-cover-section{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 10px 4px;cursor:pointer;position:relative;overflow:hidden}
+.ig-cover-img{width:100%;max-height:calc(100% - 4px);object-fit:contain;aspect-ratio:9/16;border-radius:0}
+.ig-filmstrip{flex-shrink:0;height:52px;display:flex;overflow-x:auto;gap:3px;padding:3px 6px;border-top:2px solid color-mix(in srgb,var(--accent)15%,transparent);background:transparent}
+.ig-filmstrip::-webkit-scrollbar{height:3px}
+.ig-filmstrip::-webkit-scrollbar-thumb{background:var(--accent)}
+.ig-filmstrip .film-item{flex-shrink:0;width:40px;height:46px;border:1.5px solid color-mix(in srgb,var(--accent)20%,transparent);overflow:hidden;cursor:pointer;transition:border-color .15s;position:relative}
+.ig-filmstrip .film-item:hover,.ig-filmstrip .film-item.active{border-color:var(--accent)}
+.ig-filmstrip .film-item img{width:100%;height:100%;object-fit:cover}
+.ig-detail-overlay{position:fixed;inset:0;z-index:350;background:var(--bg);display:none;overflow:hidden;border:2px solid var(--accent)}
+.ig-detail-overlay.show{display:flex;flex-direction:column}
+.ig-detail-header{flex-shrink:0;display:flex;align-items:center;height:24px;min-height:24px;padding:0 4px;background:linear-gradient(90deg,var(--accent),var(--accent2));cursor:default}
+.ig-detail-header .sys-btn{width:18px;height:16px;background:var(--titlebar);border:1px outset var(--titlebar-active);cursor:pointer;font-size:9px;color:var(--ink-dark);font-family:'VT323',monospace;display:flex;align-items:center;justify-content:center;padding:0;margin:0 2px 0 0;flex-shrink:0;box-shadow:1px 1px 0 #fff inset,-1px -1px 0 #808080 inset}
+.ig-detail-header .sys-btn:active{border-style:inset;box-shadow:1px 1px 0 #666 inset,-1px -1px 0 #fff inset}
+.ig-detail-header .title-text{flex:1;font-family:'VT323',monospace;font-size:11px;color:#fff;letter-spacing:.1em;text-shadow:0 0 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px}
+.ig-detail-header .win-controls{display:flex;gap:2px;flex-shrink:0;margin-left:auto}
+.ig-detail-header .win-ctrl{width:18px;height:16px;background:var(--titlebar);border:1px outset var(--titlebar-active);cursor:pointer;font-size:8px;color:var(--ink-dark);font-family:'VT323',monospace;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:1px 1px 0 #fff inset,-1px -1px 0 #808080 inset}
+.ig-detail-header .win-ctrl:active{border-style:inset;box-shadow:1px 1px 0 #666 inset,-1px -1px 0 #fff inset}
+.ig-detail-header .win-ctrl.close{font-weight:700;font-size:10px}
+.ig-detail-body{flex:1;overflow-x:hidden;overflow-y:auto;padding:16px 20px;background:var(--bg)}
+.ig-detail-body::-webkit-scrollbar{width:14px}
+.ig-detail-body::-webkit-scrollbar-track{background:var(--titlebar);border:2px solid #808080}
+.ig-detail-body::-webkit-scrollbar-thumb{background:var(--titlebar);border:2px solid #808080}
+.ig-detail-body::-webkit-scrollbar-button{background:var(--titlebar);border:1px outset var(--titlebar-active);height:14px}
+.section-label{font-family:'VT323',monospace;font-size:15px;letter-spacing:.18em;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:'';flex:1;height:1.5px;background:color-mix(in srgb,var(--accent)15%,transparent)}
+.scroll-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px;margin-bottom:12px}
+.scroll-row::-webkit-scrollbar{height:14px}
+.scroll-row::-webkit-scrollbar-track{background:#C0C0C0;border:2px solid #808080}
+.scroll-row::-webkit-scrollbar-thumb{background:#C0C0C0;border:2px solid #808080}
+.scroll-row::-webkit-scrollbar-button{background:#C0C0C0;border:1px outset #eee;width:14px;height:14px}
+.ig-card-detail{flex-shrink:0;width:250px;background:var(--card);border:2px solid color-mix(in srgb,var(--accent)12%,transparent);overflow:hidden;cursor:pointer;transition:border-color .3s ease,transform .3s ease,box-shadow .3s ease}
+.ig-card-detail:hover{border-color:var(--accent);transform:translateY(-5px);box-shadow:0 8px 25px color-mix(in srgb,var(--ink)20%,transparent)}
+.ig-card-detail .card-img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;transition:transform .5s ease}
+.ig-card-detail:hover .card-img{transform:scale(1.05)}
+.ig-card-detail .card-footer{padding:5px 8px;display:flex;gap:8px;font-size:10px;color:var(--ink);font-family:'VT323',monospace;justify-content:space-between}
+
+/* Hero typewriter window */
+.hero-window{position:absolute;left:50%;top:40px;transform:translateX(-50%);display:flex;flex-direction:column;border:var(--border);filter:url(#rough-edge);z-index:20;box-shadow:3px 3px 0 color-mix(in srgb,var(--accent)10%,transparent);width:auto;height:auto;cursor:pointer}
+.hero-window .win-titlebar{cursor:default}
+.hero-container{position:relative;display:flex;align-items:center;justify-content:center;padding:28px 28px 20px;background:var(--card);min-width:200px}
+.hero-text{font-family:'Libre Caslon Condensed','EB Garamond',Didot,'Times New Roman',serif;font-weight:700;font-size:clamp(28px,8vw,72px);line-height:1;white-space:nowrap;color:var(--accent);filter:url(#rough-edge);display:flex;align-items:center;letter-spacing:-2px;min-height:1.2em}
+.hero-text .cursor{display:inline-block;width:4px;height:0.85em;margin-left:4px;background:var(--accent);animation:blink-cursor .7s step-end infinite}
+.hero-text .cursor.fast{animation:blink-cursor .25s step-end infinite}
+.hero-dots{position:absolute;inset:0}
+.hero-dot{position:absolute;width:12px;height:12px;border-radius:50%;border:2px solid var(--accent);background:var(--card);pointer-events:none;box-sizing:border-box}
+.hero-hover-tip{opacity:0;transition:opacity .25s ease;font-family:'Caveat',cursive;font-size:14px;color:var(--accent);letter-spacing:1px;pointer-events:none}
+.hero-window:hover .hero-hover-tip{opacity:1}
+
+/* About page: bio + photo + timeline */
+.about-top{display:flex;gap:40px;align-items:flex-start;max-width:960px;margin:0 auto 50px}
+.about-bio{flex:1;max-width:680px}
+.about-bio .bio-para{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:clamp(14px,1.3vw,18px);line-height:1.6;margin-bottom:24px;color:#222;font-weight:400;letter-spacing:-.01em}
+.about-photo{flex-shrink:0;width:234px}
+.photo-frame{width:234px;height:312px;border:3px solid var(--accent);border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:60px;color:var(--accent2);overflow:hidden}
+.photo-frame .gracie-photo{width:100%;height:100%;object-fit:cover;display:block}
+.about-timeline{max-width:960px;margin:0 auto 40px}
+.tl-section{margin-bottom:40px}
+.tl-section h2{font-family:'VT323',monospace;font-size:16px;letter-spacing:.15em;color:var(--accent);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.tl-section h2::after{content:'';flex:1;height:1.5px;background:color-mix(in srgb,var(--accent)12%,transparent)}
+.tl-track{display:flex;align-items:flex-start;gap:0;padding:0 10px;width:100%;max-width:960px;margin:0 auto;overflow-x:auto}
+.tl-node{flex:1 1 0;min-width:120px;display:flex;flex-direction:column;align-items:center;position:relative;padding:0 8px}
+.tl-node .logo-circle{width:48px;height:48px;border-radius:50%;border:2.5px solid var(--accent);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:18px;transition:transform .25s,box-shadow .25s;position:relative;z-index:2;overflow:hidden}
+.tl-node .logo-circle img{width:100%;height:100%;object-fit:contain;padding:4px}
+.tl-node:hover .logo-circle{transform:translateY(-4px);box-shadow:0 4px 20px color-mix(in srgb,var(--accent)35%,transparent)}
+.tl-node .tl-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin:8px 0 10px;flex-shrink:0;z-index:2;position:relative}
+.tl-node .tl-info{text-align:center;z-index:2;position:relative}
+.tl-node .tl-info .tl-name{font-family:'VT323',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:3px;color:var(--ink-dark)}
+.tl-node .tl-info .tl-role{font-size:11px;font-weight:600;margin-bottom:2px;color:var(--accent)}
+.tl-node .tl-info .tl-date{font-size:10px;opacity:.6;color:var(--ink)}
+.tl-connector{flex:0 0 20px;height:0;border-top:2px solid color-mix(in srgb,var(--accent)20%,transparent);margin-top:23px;position:relative;z-index:1}
+.back-btn{display:flex;align-items:center;justify-content:center;margin:20px auto 50px;padding:10px 28px;background:var(--accent);color:#fff;border:none;font-family:'VT323',monospace;font-size:14px;letter-spacing:.15em;cursor:pointer;transition:transform .2s;border-radius:0;filter:url(#rough-edge)}
+.back-btn:hover{transform:translateY(-2px);box-shadow:0 4px 16px color-mix(in srgb,var(--accent)30%,transparent)}
+.back-btn:active{transform:translateY(0)}
+/* Win95 pixel label for IG sections */
+.pixel-label{font-family:'VT323',monospace;font-size:13px;letter-spacing:.2em;color:#fff;background:var(--accent);display:inline-block;padding:4px 16px 3px;margin-bottom:12px;text-transform:uppercase;position:relative;border:1px solid #00009a;box-shadow:1px 1px 0 #000060 inset,-1px -1px 0 #3a4ad0 inset;image-rendering:pixelated}
+.pixel-label::before{content:'';position:absolute;inset:-3px;border:2px solid #00009a;pointer-events:none}
+
+/* === EXPERIENCE GRID GALLERY (grid + dim/light) === */
+.exp-section{margin-top:40px;padding-top:10px}
+.exp-section .exp-section-title{font-family:'VT323',monospace;font-size:16px;letter-spacing:.15em;color:var(--accent);margin-bottom:24px;display:flex;align-items:center;gap:8px}
+.exp-section .exp-section-title::after{content:'';flex:1;height:1.5px;background:color-mix(in srgb,var(--accent)12%,transparent)}
+.exp-gallery{width:100%;margin-top:16px}
+.exp-grid{display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;padding:8px 4px 12px;margin-bottom:16px;scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
+.exp-grid .exp-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;width:clamp(120px,15vw,170px);padding:16px 10px 12px;background:var(--card);border:2px solid color-mix(in srgb,var(--accent)10%,transparent);cursor:pointer;transition:all .5s ease-in-out;flex-shrink:0}
+.exp-grid .exp-card::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.6);transition:opacity .5s ease-in-out;pointer-events:none}
+.exp-grid .exp-card.active{box-shadow:0 0 20px color-mix(in srgb,var(--accent)25%,transparent);transform:scale(1.05);border-color:color-mix(in srgb,var(--accent)30%,transparent)}
+.exp-grid .exp-card.active::after{opacity:0}
+.exp-grid .exp-card:hover:not(.active){border-color:color-mix(in srgb,var(--accent)15%,transparent)}
+.exp-grid .exp-card:hover:not(.active)::after{background:rgba(255,255,255,.45)}
+.exp-grid .exp-card .exp-logo-side{width:56px;height:56px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.exp-grid .exp-card .exp-logo-side img{width:100%;height:100%;object-fit:contain}
+
+/* Specific logo sizing */
+.exp-card[data-company="bsh"] .exp-logo-side{width:62px;height:62px}
+.exp-card[data-company="kuaishou"] .exp-logo-side{width:62px;height:62px}
+.exp-card[data-company="theuniversityofhongkong"] .exp-logo-side{width:62px;height:62px}
+.exp-grid .exp-card .exp-info-side{text-align:center;position:relative;z-index:1}
+.exp-grid .exp-card .exp-info-side .exp-name{font-family:'Libre Caslon Condensed','EB Garamond',Didot,'Times New Roman',serif;font-weight:700;font-size:clamp(14px,1.5vw,18px);color:var(--ink-dark);letter-spacing:-.3px;line-height:1.3}
+.exp-grid .exp-card .exp-info-side .exp-role{font-family:'IBM Plex Sans',sans-serif;font-size:clamp(10px,1vw,13px);color:var(--accent);margin-top:4px;line-height:1.3;font-weight:500}
+.exp-year-bar{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding-top:10px;border-top:1.5px solid color-mix(in srgb,var(--accent)10%,transparent)}
+.exp-year-bar .exp-yr-btn{padding:3px 12px;border:1px solid color-mix(in srgb,var(--accent)25%,transparent);background:var(--card);cursor:pointer;font-family:'VT323',monospace;font-size:11px;color:var(--ink);transition:all .25s;letter-spacing:.08em}
+.exp-year-bar .exp-yr-btn:hover{border-color:var(--accent);color:var(--accent)}
+.exp-year-bar .exp-yr-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* Campaign Manager styles */
+.campaign-manager{display:flex;flex-direction:column;gap:4px;padding:4px 0}
+.campaign-folder{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;border:1px solid transparent;transition:background .15s,border-color .15s;font-family:'IBM Plex Sans',system-ui;font-size:14px;color:var(--ink-dark)}
+.campaign-folder:hover{background:color-mix(in srgb,var(--accent)8%,transparent);border-color:color-mix(in srgb,var(--accent)20%,transparent)}
+.campaign-folder .folder-icon{font-size:28px;flex-shrink:0;line-height:1}
+.campaign-folder .folder-icon img{width:28px;height:28px;display:block;object-fit:contain}
+.campaign-folder .folder-name{font-weight:500}
+.campaign-folder .folder-arrow{margin-left:auto;font-family:'VT323',monospace;color:var(--accent);font-size:13px;opacity:0;transition:opacity .2s}
+.campaign-folder:hover .folder-arrow{opacity:1}
+.campaign-detail-overlay{position:fixed;inset:0;z-index:380;background:transparent;display:none;overflow-y:auto}
+.campaign-detail-overlay.show{display:block}
+.campaign-detail-win{position:relative;width:800px;max-width:90%;margin:30px auto;border:2.5px solid var(--accent);filter:url(#rough-edge);background:#F6F5EF;box-shadow:4px 4px 0 rgba(0,0,0,0.3);cursor:pointer}
+.campaign-detail-titlebar{display:flex;align-items:center;height:24px;min-height:24px;padding:0 4px;background:var(--accent);cursor:default}
+.campaign-detail-titlebar .title-text{flex:1;font-family:'VT323',monospace;font-size:11px;color:#fff;letter-spacing:.1em;text-shadow:0 0 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:4px}
+.campaign-detail-titlebar .win-controls{display:flex;gap:2px;flex-shrink:0;margin-left:auto}
+.campaign-detail-titlebar .win-ctrl{width:18px;height:16px;background:var(--titlebar);border:1px outset var(--titlebar-active);cursor:pointer;font-size:8px;color:var(--ink-dark);font-family:'VT323',monospace;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:1px 1px 0 #fff inset,-1px -1px 0 #808080 inset}
+.campaign-detail-titlebar .win-ctrl:active{border-style:inset;box-shadow:1px 1px 0 #666 inset,-1px -1px 0 #fff inset}
+.campaign-detail-titlebar .win-ctrl.close{font-weight:700;font-size:10px}
+.campaign-detail-body{background:#F6F5EF;padding:24px 28px;min-height:300px;font-family:'IBM Plex Sans',system-ui;cursor:pointer}
+.campaign-detail-body .campaign-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:200px;color:color-mix(in srgb,var(--ink)50%,transparent);gap:16px;padding:40px 0}
+.campaign-detail-body .campaign-placeholder .big-icon{font-size:64px}
+.campaign-detail-body .campaign-placeholder .hint-text{font-family:'VT323',monospace;font-size:16px;letter-spacing:.15em;color:var(--accent);text-align:center}
+.campaign-detail-body .campaign-placeholder .sub-hint{font-size:13px;color:color-mix(in srgb,var(--ink)60%,transparent);text-align:center}
+
+/* 小红书/公众号 1行4列 完整展示竖向图片 */
+.ks-portrait-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.ks-portrait-grid .img-slot{overflow:hidden;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--accent)8%,transparent);border:1.5px solid color-mix(in srgb,var(--accent)20%,transparent);border-radius:4px;padding:2px 0}
+.ks-portrait-grid .img-slot img{width:100%;height:auto;display:block;border-radius:2px}
+.ks-portrait-grid .img-slot a{width:100%}
+.ks-portrait-grid .img-slot a img{width:100%;height:auto;display:block}
+
+/* Extra overflow safety for all images in detail body */
+.ig-detail-body img{max-width:100%;height:auto}
+
+/* ======= 快手万事大集 Win95 重构 ======= */
+/* 票根标签 */
+
+/* ===== Kuaishou detail — JD-style section ===== */
+/* Tags for 活动概况 */
+.ks-tag-list{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;justify-items:start;margin-bottom:4px}
+.ks-tag-row{font-size:13px;line-height:2;padding:2px 0}
+.ks-tag-label{display:inline-block;background:#F6F5EF;border:1px solid #0000A0;padding:1px 8px;color:#0000A0;font-weight:700;letter-spacing:.02em;margin-right:2px}
+.ks-tag-value{color:#444}
+
+/* H5 row — 3 images same height */
+.ks-h5-row{display:flex;gap:8px;align-items:stretch;margin-bottom:4px}
+.ks-h5-wish-wrap{flex:44;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ks-h5-wish-wrap .img-slot{overflow:visible;background:#eee;border:1px solid #999;display:flex;min-height:0;align-items:center;justify-content:center;flex:0 0 auto;width:100%;aspect-ratio:470/500}
+.ks-h5-wish-wrap .img-slot img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+.ks-h5-wish-wrap .img-slot img:hover{transform:scale(1.05)}
+.ks-h5-ticket-wrap{flex:56;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ks-h5-ticket-wrap .img-slot{overflow:visible;background:#eee;border:1px solid #999;display:flex;min-height:0;align-items:center;justify-content:center;flex:0 0 auto;width:100%;aspect-ratio:916/768}
+.ks-h5-ticket-wrap .img-slot img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .2s}
+.ks-h5-ticket-wrap .img-slot img:hover{transform:scale(1.05)}
+.ks-h5-caption{font-family:'VT323',monospace;font-size:11px;color:#0000A0;text-align:center;margin-top:4px;letter-spacing:.06em;font-weight:700}
+
+/* Scene — horizontal scroll */
+.ks-scene-scroll{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#808080 #D4D0C8}
+.ks-scene-scroll::-webkit-scrollbar{height:6px}
+.ks-scene-scroll::-webkit-scrollbar-thumb{background:#808080;border-radius:3px}
+.ks-scene-scroll::-webkit-scrollbar-track{background:#D4D0C8}
+.ks-scene-scroll .img-slot{flex:0 0 220px;overflow:visible;border:1px solid #999;background:#ddd;display:flex;align-items:center;justify-content:center}
+.ks-scene-scroll .img-slot img{max-width:100%;max-height:300px;height:auto;width:auto;object-fit:contain;display:block;transition:transform .2s}
+.ks-scene-scroll .img-slot img:hover{transform:scale(1.05)}
+
+/* Scene stat text box */
+.ks-scene-stats{background:#F6F5EF;border:2px inset #808080;padding:12px 18px;font-size:13px;line-height:1.7;color:#444;text-align:center;margin-top:12px}
+.ks-scene-stats .num{font-family:'VT323',monospace;font-size:22px;color:#0000A0;font-weight:700;letter-spacing:.02em}
+
+/* Social subsections */
+.ks-social-section{margin-bottom:16px}
+.ks-social-section:last-child{margin-bottom:0}
+
+/* Weibo left-right */
+.ks-weibo-wrap{display:flex;gap:16px;align-items:stretch}
+.ks-weibo-imgs{flex:1;display:flex;gap:0;min-width:0}
+.ks-weibo-imgs .img-slot{flex:1;overflow:visible;display:flex;background:#ddd;border:1px solid #999;align-items:center;justify-content:center}
+.ks-weibo-imgs .img-slot+.img-slot{border-left:0}
+.ks-weibo-imgs .img-slot img{max-width:100%;max-height:100%;height:auto;width:auto;object-fit:contain;display:block;transition:transform .2s}
+.ks-weibo-imgs .img-slot img:hover{transform:scale(1.05)}
+.ks-weibo-data{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:4px 0}
+.ks-weibo-rank{font-family:'VT323',monospace;font-size:18px;color:#0000A0;font-weight:700;letter-spacing:.02em;line-height:1.3}
+.ks-weibo-detail{font-size:12px;color:#555;line-height:1.4;margin-top:1px}
+
+/* Portrait grid — 1 row 4 images */
+.ks-portrait-grid{display:flex;gap:8px}
+.ks-portrait-grid .img-slot{flex:1;overflow:visible;border:1px solid #999;background:#eee;display:flex;align-items:center;justify-content:center}
+.ks-portrait-grid .img-slot img{max-width:100%;max-height:400px;height:auto;width:auto;object-fit:contain;display:block;transition:transform .2s}
+.ks-portrait-grid .img-slot img:hover{transform:scale(1.05)}
+
+/* Image hover — basic shared */
+.img-slot{-webkit-backface-visibility:hidden;cursor:pointer}
+
+/* KS portrait grid — anchor overrides */
+#ks-xhs-grid .img-slot a,
+#ks-gzh-grid .img-slot a{max-width:100%;max-height:400px;width:auto;height:auto;display:flex;align-items:center;justify-content:center}
+#ks-xhs-grid .img-slot a img,
+#ks-gzh-grid .img-slot a img{max-width:100%;max-height:400px;height:auto;width:auto;object-fit:contain;display:block}
+
+/* ======= JD Campaign Tabs ======= */
+.jd-tabs{display:flex;gap:0;border-bottom:2px solid #0000A0;margin-bottom:0;position:relative;z-index:0}
+.jd-tab{font-family:'VT323',monospace;font-size:13px;letter-spacing:.08em;padding:7px 20px 6px;background:#E0E0D8;border:2px solid;border-color:#fff #808080 transparent #fff;cursor:pointer;color:#666;position:relative;margin-bottom:-2px;z-index:0;top:1px}
+.jd-tab:hover{background:#D8D8D0;border-color:#ddd #666 transparent #ddd}
+.jd-tab:active{border-style:inset;border-color:#808080 #fff transparent #808080;top:2px}
+.jd-tab.active{background:#F6F5EF;border-color:#fff #808080 transparent #fff;z-index:2;font-weight:700;color:#0000A0;top:0}
+.jd-tab.active:hover{background:#F6F5EF;border-color:#fff #808080 transparent #fff}
+.jd-tab-content{display:none;background:#F6F5EF;padding-top:20px}
+.jd-tab-content.active{display:block}
+
+/* JD Sections */
+.jd-section{margin-bottom:24px}
+.jd-section-title{font-family:'VT323',monospace;font-size:14px;letter-spacing:.12em;font-weight:700;color:#0000A0;margin-bottom:12px;padding:5px 10px;background:#DEDCD3;border:1px solid;border-color:#808080 #fff #fff #808080;box-shadow:1px 1px 0 rgba(0,0,0,0.08) inset;cursor:default}
+.jd-section-title:active{border-color:#fff #808080 #808080 #fff;box-shadow:1px 1px 0 rgba(0,0,0,0.04)}
+.jd-bg-box{background:#F6F5EF;border:2px inset #808080;padding:14px 18px;font-size:13px;line-height:1.7;color:var(--ink-dark);margin-bottom:4px;text-align:left}
+
+/* Phone Mockups — uses real phone frame PNG */
+.jd-phones{display:flex;gap:28px;justify-content:center;flex-wrap:wrap}
+.jd-phone{display:flex;flex-direction:column;align-items:center;gap:10px;width:180px}
+.jd-phone-inner{position:relative;width:170px;aspect-ratio:433/748;flex-shrink:0}
+.jd-phone-screen{position:absolute;left:12.9%;top:5.2%;width:74.4%;height:91.6%;object-fit:cover;display:block}
+.jd-phone-frame-img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+.jd-phone-label{font-family:'VT323',monospace;font-size:12px;color:#0000A0;letter-spacing:.05em;text-align:center;padding:4px 10px;background:#fff;border:2px solid;border-color:#808080 #808080 #808080 #808080;box-shadow:1px 1px 0 #d0d0d0 inset;font-weight:700}
+.jd-phone-label:hover{background:#F0F0FF}
+
+/* Tab 2: Live Event Photos — horizontal scroll */
+.jd-photo-scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scrollbar-color:#808080 #D4D0C8}
+.jd-photo-scroll::-webkit-scrollbar{height:6px}
+.jd-photo-scroll::-webkit-scrollbar-thumb{background:#808080;border-radius:3px}
+.jd-photo-scroll::-webkit-scrollbar-track{background:#D4D0C8}
+.jd-photo-placeholder{flex:0 0 240px;aspect-ratio:3/2;background:#D4D0C8;border:2px inset #808080;display:flex;align-items:center;justify-content:center;transition:filter .2s;overflow:hidden}
+.jd-photo-placeholder:hover{filter:brightness(1.08)}
+.jd-photo-placeholder img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* Tab 2: Posters — full display, no crop */
+.jd-posters{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.jd-poster-placeholder{width:170px;background:#D4D0C8;border:2px inset #808080;display:flex;overflow:hidden}
+.jd-poster-placeholder:hover{filter:brightness(1.08)}
+.jd-poster-placeholder img{width:100%;height:auto;display:block}
+
+/* Data Cards */
+.jd-data-cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.jd-data-card{background:#EAE9E1;border:2px solid;border-color:#808080 #fff #fff #808080;padding:16px 20px;min-width:140px;flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.jd-data-card:hover{border-color:#bbb #ddd #ddd #bbb;background:#E5E4DC}
+.jd-data-card:active{border-style:inset}
+.jd-data-card .label{font-size:11px;color:#555;font-weight:500;letter-spacing:.02em;line-height:1.3}
+.jd-data-card .value{font-family:'VT323',monospace;font-size:32px;color:#0000BB;font-weight:700;letter-spacing:.02em;display:flex;align-items:center;gap:4px}
+.jd-up-arrow{font-size:20px;color:#0000BB;font-weight:700}
+/* Win95-style filmstrip scrollbar */
+.ig-filmstrip::-webkit-scrollbar{height:14px}
+.ig-filmstrip::-webkit-scrollbar-track{background:#C0C0C0;border:2px solid #808080}
+.ig-filmstrip::-webkit-scrollbar-thumb{background:#C0C0C0;border:2px solid #808080}
+.ig-filmstrip::-webkit-scrollbar-button{background:#C0C0C0;border:1px outset #eee;width:14px;height:14px}
+.scroll-row{gap:12px;padding-bottom:14px}
+
+/* ===== Creative Poster — Win95 Projector (4:5, beige bg) ===== */
+.poster-overlay{position:fixed;inset:0;z-index:998;background:rgba(0,0,0,0.5);display:none!important;overflow:hidden;justify-content:center;align-items:center}
+.poster-overlay.show{display:flex!important}
+
+/* Projector window frame */
+.proj-frame{width:580px;max-width:92vw;background:var(--bg);border:2.5px solid var(--accent);filter:url(#rough-edge);box-shadow:4px 4px 0 rgba(0,0,0,0.15);overflow:hidden;display:flex;flex-direction:column}
+
+/* Titlebar */
+.proj-titlebar{display:flex;align-items:center;height:28px;min-height:28px;padding:0 6px;background:linear-gradient(90deg,var(--accent),var(--accent2));cursor:default;flex-shrink:0}
+.proj-titlebar .title-text{flex:1;font-family:'VT323',monospace;font-size:11px;color:#fff;letter-spacing:.12em;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj-close{width:18px;height:16px;background:var(--titlebar);border:2px outset var(--titlebar-active);cursor:pointer;font-size:8px;color:var(--ink-dark);display:flex;align-items:center;justify-content:center;font-family:system-ui;flex-shrink:0}
+.proj-close:active{border-style:inset}
+
+/* Screen area — 4:5 ratio, beige bg with inset border */
+.proj-screen-area{position:relative;margin:10px 12px 4px;aspect-ratio:5/4;background:#222;border:2px inset #808080;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.proj-screen-area img{width:100%;height:100%;object-fit:contain;display:block}
+
+/* Nav arrows */
+.proj-nav{position:absolute;top:50%;transform:translateY(-50%);width:26px;height:48px;display:flex;align-items:center;justify-content:center;background:rgba(244,241,235,0.88);border:2px outset #c0c0c0;cursor:pointer;z-index:10;font-size:16px;color:#444;font-family:system-ui}
+.proj-nav:active{border-style:inset;color:#222}
+.proj-nav-l{left:0;border-radius:0 3px 3px 0}
+.proj-nav-r{right:0;border-radius:3px 0 0 3px}
+
+
+
+/* Category tabs */
+.proj-cats{display:flex;gap:3px;padding:0 12px;margin-bottom:6px}
+.proj-cat{flex:1;text-align:center;padding:5px 2px;font-size:10px;cursor:pointer;background:#B6CBFA;border:2px outset #fff;font-family:'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.05em;color:#333}
+.proj-cat.active{background:#000DCC;color:#fff;font-weight:600;border:2px inset #000080}
+.proj-cat:hover{filter:brightness(0.95)}
+
+/* Filmstrip — dark gray reel with sprocket holes */
+.proj-filmstrip-w{background:#3a3a3a;padding:0 12px;margin:0 12px 6px;border:2px inset #555;display:flex;flex-direction:column}
+.proj-sprocket{height:5px;background:#3a3a3a;background-image:repeating-linear-gradient(90deg,#555 0,#555 5px,transparent 5px,transparent 13px);background-size:100% 100%;flex-shrink:0}
+.proj-filmstrip{display:flex;padding:5px 0;overflow:hidden;flex:1}
+.proj-film{display:flex;gap:3px;align-items:center;transition:transform 0.6s ease;flex-shrink:0}
+.proj-film-item{width:40px;min-width:40px;height:71px;background:var(--card);border:1.5px solid #666;flex-shrink:0;opacity:0.25;filter:grayscale(0.7) brightness(0.6);display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:1px;cursor:pointer;transition:opacity 0.2s,filter 0.2s,border 0.2s}
+.proj-film-item img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.proj-film-item.dim{opacity:0.25;filter:grayscale(0.7) brightness(0.6);border:1.5px solid #555}
+.proj-film-item.bright{opacity:0.6;filter:grayscale(0.2) brightness(0.9);border:1.5px solid #888}
+.proj-film-item.active{opacity:1;filter:none;border:2.5px solid var(--accent);outline:1px solid #fff}
+
+/* Player controls — light blue / dark blue toggle */
+.proj-player{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 12px 6px}
+.proj-pbtn{width:28px;height:28px;background:#B6CBFA;border:2px outset #C0C0C0;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;font-family:system-ui;color:#444;flex-shrink:0;transition:background 0.15s,border 0.15s,color 0.15s}
+.proj-pbtn:active{border-style:inset}
+.proj-pbtn.active{background:#000DCC;border:2px inset #000080;color:#fff}
+.proj-auto-label{font-size:10px;color:#555;cursor:pointer;font-family:'VT323',monospace;letter-spacing:.08em;user-select:none;padding:4px 10px;background:#B6CBFA;border:2px outset #C0C0C0;color:#444;transition:background 0.15s,border 0.15s,color 0.15s}
+.proj-auto-label:hover{filter:brightness(0.95)}
+.proj-auto-label.active{background:#000DCC;border:2px inset #000080;color:#fff}
+
+/* Category tabs */
+.proj-cats{display:flex;gap:3px;padding:0 12px;margin-bottom:10px}
+.proj-cat{flex:1;text-align:center;padding:5px 2px;font-size:10px;cursor:pointer;background:#B6CBFA;border:2px outset #fff;font-family:'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.05em;color:#333}
+.proj-cat.active{background:#000DCC;color:#fff;font-weight:600;border:2px inset #000080}
+.proj-cat:hover{filter:brightness(0.95)}
+
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0"><filter id="rough-edge"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.2" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<!-- Boot screen overlay -->
+<div id="boot-screen">
+  <div class="boot-box">
+    <div class="boot-progress-track">
+      <div class="boot-progress-bar" id="boot-bar"></div>
+    </div>
+    <div class="boot-text">Please wait...</div>
+  </div>
+</div>
+<div class="desktop" id="desktop">
+
+  <!-- Hero Window: Hi.exe -->
+  <div class="hero-window" onclick="openProfile()">
+    <div class="win-titlebar" style="cursor:default">
+      <span class="title-text">Hi.exe</span>
+      <button class="win-btn" onclick="closeWindow(this)">&#x00D7;</button>
+    </div>
+    <div class="win-body" style="overflow:visible">
+      <div class="hero-container">
+        <div class="hero-text">
+          <span id="hero-typing"></span><span class="cursor" id="hero-cursor"></span>
+        </div>
+        <div class="hero-dots">
+          <div class="hero-dot" style="top:-6px;left:-6px"></div>
+          <div class="hero-dot" style="top:-6px;right:-6px"></div>
+          <div class="hero-dot" style="bottom:-6px;left:-6px"></div>
+          <div class="hero-dot" style="bottom:-6px;right:-6px"></div>
+          <div class="hero-dot" style="top:-6px;left:50%;transform:translateX(-50%)"></div>
+          <div class="hero-dot" style="bottom:-6px;left:50%;transform:translateX(-50%)"></div>
+          <div class="hero-dot" style="top:50%;left:-6px;transform:translateY(-50%)"></div>
+          <div class="hero-dot" style="top:50%;right:-6px;transform:translateY(-50%)"></div>
+        </div>
+        <div class="hero-hover-tip" style="position:absolute;bottom:6px;left:50%;transform:translateX(-50%)">~ About Me ~</div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="win no-hover" style="left:calc(28% - 90px);top:100px;width:280px;height:460px;z-index:10;transform:rotate(8deg)">
+    <div class="win-titlebar" data-drag="true">
+      <span class="title-text">IG Gallery.exe</span>
+      <button class="win-btn" onclick="closeWindow(this)">&#x00D7;</button>
+    </div>
+    <div class="win-body">
+      <div class="ig-gallery-wrap">
+        <div class="ig-cover-section" id="ig-cover-section" onclick="openIGDetail()">
+          <img class="ig-cover-img" id="ig-featured-cover" alt="Featured">
+        </div>
+        <div class="ig-filmstrip" id="ig-filmstrip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Campaigns.exe window -->
+  <div class="win" style="left:46%;top:360px;width:300px;z-index:11">
+    <div class="win-titlebar" data-drag="true">
+      <span class="title-text">&#x1F4C1; Campaigns.exe</span>
+      <button class="win-btn" onclick="closeWindow(this)">&#x00D7;</button>
+    </div>
+    <div class="win-body scroll" style="overflow-y:auto">
+      <div class="campaign-manager">
+        <div class="campaign-folder" onclick="openCampaignDetail('campaign-detail-jd')">
+          <span class="folder-icon"><img src="campaign-folder-icon.png" alt="folder"></span>
+          <span class="folder-name">京东生鲜嘉年华</span>
+          <span class="folder-arrow">&#x25B6;</span>
+        </div>
+        <!-- [HIDDEN: 神鲜杯 - hidden per user request, uncomment to restore]
+        <div class="campaign-folder" onclick="openCampaignDetail('campaign-detail-shenxian')">
+          <span class="folder-icon"><img src="campaign-folder-icon.png" alt="folder"></span>
+          <span class="folder-name">神鲜杯·校园新锐挑战赛</span>
+          <span class="folder-arrow">&#x25B6;</span>
+        </div>
+        -->
+        <div class="campaign-folder" onclick="openCampaignDetail('campaign-detail-kuaishou')">
+          <span class="folder-icon"><img src="campaign-folder-icon.png" alt="folder"></span>
+          <span class="folder-name">快手万事大集</span>
+          <span class="folder-arrow">&#x25B6;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Creative Poster desktop icon -->
+  <div class="desktop-icon" id="poster-icon" data-open="poster" style="right:24%;bottom:140px;z-index:30">
+    <img src="creative-poster-icon.png" style="width:288px;height:auto;display:block;pointer-events:none">
+  </div>
+
+  <!-- Tools desktop icon -->
+  <div class="desktop-icon" id="tools-icon" style="right:24%;top:60px;z-index:30;width:auto;padding:0;background:none;border:none">
+    <div style="width:200px;height:auto;display:flex;align-items:center;justify-content:center;pointer-events:none">
+      <img src="tools-icon-new.png" style="width:200px;height:auto;display:block">
+    </div>
+  </div>
+
+  <div class="taskbar">
+    <button class="start-btn" onclick="openProfile()">Start</button>
+    <div class="task-items">
+      <div class="task-item" onclick="openProfile()">&#x1F464; About Gracie</div>
+      <div class="task-item task-open-poster" style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:4px"><img src="creative-poster-icon.png" style="width:16px;height:16px;display:block"> Poster</div>
+    </div>
+    <span class="clock" id="clock">00:00</span>
+  </div>
+</div>
+
+<div class="profile-overlay" id="profile-overlay">
+  <div class="profile-window">
+    <div class="profile-titlebar">
+      <button class="sys-btn" onclick="closeProfile()">&#x250C;&#x252C;&#x2510;</button>
+      <span class="title-text">&#x1F464; About Gracie.exe</span>
+      <div class="win-controls">
+        <button class="win-ctrl close" onclick="closeProfile()">&#x2715;</button>
+      </div>
+    </div>
+    <div class="profile-body" id="profile-body">
+      <div class="profile-intro" id="profile-intro" style="display:none">
+        <div class="typing-title">
+          <span id="typing-text"></span><span id="typing-cursor" class="typed-cursor"></span>
+        </div>
+      </div>
+      <div class="profile-content visible" id="profile-content">
+        <div class="greeting-line" id="greeting-line">Hi, I'm Gracie</div>
+
+        <div class="about-top">
+          <div class="about-bio">
+            <p class="bio-para">1年+海外创意内容策划经验，多段国内电商Mkt实习。</p>
+            <p class="bio-para">策划50+消耗超$10w+ &amp; 曝光量100w+ 爆款广告素材，月均消耗$30w+。熟练掌握选品、内容策划（脚本、图片）、效果监控、测试迭代全流程，具备成熟的爆款可复制方法论。</p>
+            <p class="bio-para">深度实践AI Native工作流，通过AIGC与AI Agent实现降低成本与提升效率。</p>
+          </div>
+          <div class="about-photo">
+            <div class="photo-frame" id="photo-placeholder"><img src="gracie-photo.jpg" alt="Gracie" class="gracie-photo"></div>
+          </div>
+        </div>
+
+        <div class="exp-section">
+          <h2 class="exp-section-title">EXPERIENCE</h2>
+          <div class="exp-gallery">
+            <div class="exp-grid" id="exp-grid"></div>
+            <div class="exp-year-bar" id="exp-year-bar"></div>
+          </div>
+        </div>
+
+        <button class="back-btn" onclick="closeProfile()">Back to Desktop</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Campaign Detail: 京东生鲜嘉年华 -->
+<div class="campaign-detail-overlay" id="campaign-detail-jd">
+  <div class="campaign-detail-win">
+    <div class="campaign-detail-titlebar">
+      <button class="win-ctrl" onclick="closeCampaignDetail('campaign-detail-jd')">&#x2510;&#x252C;&#x250C;</button>
+      <span class="title-text">&#x1F4C1; 京东生鲜嘉年华</span>
+      <div class="win-controls">
+        <button class="win-ctrl close" onclick="closeCampaignDetail('campaign-detail-jd')">&#x2715;</button>
+      </div>
+    </div>
+    <div class="campaign-detail-body">
+      <div class="jd-tabs">
+        <div class="jd-tab active" onclick="switchJDTab(this,'jd-tab1')">01. 生鲜嘉年华主会场</div>
+        <div class="jd-tab" onclick="switchJDTab(this,'jd-tab2')">02. 线下快闪活动</div>
+      </div>
+
+      <!-- Tab 1: 生鲜嘉年华主会场 -->
+      <div class="jd-tab-content active" id="jd-tab1">
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F4CB; 活动背景</div>
+          <div class="jd-bg-box">
+            吃货节行业营销心智强，营销上更加关注用户情绪价值消费。<br>
+            五成以上线上消费用户关注新品动向，各平台也将新品作为GMV的引擎。<br><br>
+            &#x2192; 以爆品、时令新品、奇特新品为主推品，传递<strong style="color:var(--accent)">好吃又好玩，源头直发真便宜</strong>的心智。
+          </div>
+        </div>
+
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F4F1; 活动会场视觉效果</div>
+          <div class="jd-phones">
+            <div class="jd-phone">
+              <div class="jd-phone-inner">
+                <img class="jd-phone-screen" src="./campaign-1-jd.png" alt="趣味手绘风格">
+                <img class="jd-phone-frame-img" src="./campaign-phone-frame.png" alt="">
+              </div>
+              <div class="jd-phone-label">趣味手绘风格&热卖爆品</div>
+            </div>
+            <div class="jd-phone">
+              <div class="jd-phone-inner">
+                <img class="jd-phone-screen" src="./campaign-2-jd-dopamine.png" alt="多巴胺色彩">
+                <img class="jd-phone-frame-img" src="./campaign-phone-frame.png" alt="">
+              </div>
+              <div class="jd-phone-label">多巴胺色彩</div>
+            </div>
+            <div class="jd-phone">
+              <div class="jd-phone-inner">
+                <img class="jd-phone-screen" src="./campaign-3-jd-taste.png" alt="食用场景">
+                <img class="jd-phone-frame-img" src="./campaign-phone-frame.png" alt="">
+              </div>
+              <div class="jd-phone-label">食用场景&1元试吃</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F4CA; 策略及效果数据</div>
+          <div class="jd-data-cards">
+            <div class="jd-data-card">
+              <span class="label">会场UV</span>
+              <span class="value">130W+</span>
+            </div>
+            <div class="jd-data-card">
+              <span class="label">引入GMV</span>
+              <span class="value">1350W+</span>
+            </div>
+            <div class="jd-data-card">
+              <span class="label">UV订单转化率同比提升</span>
+              <span class="value">5% <span class="jd-up-arrow">&#x2191;</span></span>
+            </div>
+            <div class="jd-data-card">
+              <span class="label">平均停留时长提升</span>
+              <span class="value">57% <span class="jd-up-arrow">&#x2191;</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 线下快闪活动 -->
+      <div class="jd-tab-content" id="jd-tab2">
+        <!-- 活动目的 -->
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F4CB; 活动目的</div>
+          <div class="jd-bg-box">
+            增加KA品牌曝光<br>
+            强化内部员工生鲜感知，触达更多人群
+          </div>
+        </div>
+
+        <!-- 现场照片 -->
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F4F8; 现场照片</div>
+          <div class="jd-photo-scroll">
+            <div class="jd-photo-placeholder"><img src="./event-photo-1.png" alt="现场-1"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-2.png" alt="现场-2"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-3.png" alt="现场-3"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-4.png" alt="现场-4"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-5.png" alt="现场-5"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-6.png" alt="现场-6"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-7.png" alt="现场-7"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-8.png" alt="现场-8"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-9.png" alt="现场-9"></div>
+            <div class="jd-photo-placeholder"><img src="./event-photo-10.png" alt="现场-10"></div>
+          </div>
+        </div>
+
+        <!-- 物料和海报 -->
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F5BC;&#xFE0F; 物料和海报</div>
+          <div class="jd-posters">
+            <div class="jd-poster-placeholder"><img src="./event-poster-1.png" alt="海报1"></div>
+            <div class="jd-poster-placeholder"><img src="./event-poster-2.png" alt="海报2"></div>
+            <div class="jd-poster-placeholder"><img src="./event-material.png" alt="物料实拍"></div>
+          </div>
+        </div>
+
+        <!-- 活动效果 -->
+        <div class="jd-section">
+          <div class="jd-section-title">&#x1F4CA; 活动效果</div>
+          <div class="jd-data-cards">
+            <div class="jd-data-card">
+              <span class="label">撬动品牌方赠品货值</span>
+              <span class="value">4W+</span>
+            </div>
+            <div class="jd-data-card">
+              <span class="label">活动现场参与人数</span>
+              <span class="value">4000+</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- [HIDDEN: 神鲜杯详情弹窗 - uncomment to restore]
+<div class="campaign-detail-overlay" id="campaign-detail-shenxian">
+  <div class="campaign-detail-win">
+    <div class="campaign-detail-titlebar">
+      <button class="win-ctrl" onclick="closeCampaignDetail('campaign-detail-shenxian')">&#x2510;&#x252C;&#x250C;</button>
+      <span class="title-text">&#x1F4C1; 神鲜杯·校园新锐挑战赛</span>
+      <div class="win-controls">
+        <button class="win-ctrl close" onclick="closeCampaignDetail('campaign-detail-shenxian')">&#x2715;</button>
+      </div>
+    </div>
+    <div class="campaign-detail-body">
+      <div class="campaign-placeholder">
+        <div class="big-icon">&#x1F3C6;</div>
+        <div class="hint-text">< 神鲜杯·校园新锐挑战赛 ></div>
+        <div class="sub-hint">活动详情内容待补充</div>
+      </div>
+    </div>
+  </div>
+</div>
+-->
+
+<!-- Campaign Detail: 快手万事大集 -->
+<div class="campaign-detail-overlay" id="campaign-detail-kuaishou">
+  <div class="campaign-detail-win">
+    <div class="campaign-detail-titlebar">
+      <button class="win-ctrl" onclick="closeCampaignDetail('campaign-detail-kuaishou')">&#x2510;&#x252C;&#x250C;</button>
+      <span class="title-text">&#x1F4C1; 快手万事大集</span>
+      <div class="win-controls">
+        <button class="win-ctrl close" onclick="closeCampaignDetail('campaign-detail-kuaishou')">&#x2715;</button>
+      </div>
+    </div>
+    <div class="campaign-detail-body" style="padding:14px 16px">
+
+      <!-- === 活动背景 === -->
+      <div class="jd-section">
+        <div class="jd-section-title">活动背景</div>
+        <div class="jd-bg-box">
+          618遇上高考季，求吉成为考生愿景<br>
+          淄博烧烤成为爆点，全网掀起淄博打卡热潮
+        </div>
+      </div>
+
+      <!-- === 活动概况 === -->
+      <div class="jd-section">
+        <div class="jd-section-title">活动概况</div>
+        <div class="ks-tag-list">
+          <div class="ks-tag-row"><span class="ks-tag-label">活动主题</span><span class="ks-tag-value">万事大集·准考证换准"烤"证</span></div>
+          <div class="ks-tag-row"><span class="ks-tag-label">活动选址</span><span class="ks-tag-value">淄博：烧烤热+"考"和"烤"谐音</span></div>
+          
+          <div class="ks-tag-row"><span class="ks-tag-label">现场落地</span><span class="ks-tag-value">吉事趣味打卡装置+创意物料+免费烧烤兑换</span></div>
+          <div class="ks-tag-row"><span class="ks-tag-label">Social传播</span><span class="ks-tag-value">KOC+微博冲榜+公众号通稿</span></div>
+        </div>
+      </div>
+
+      <!-- === 活动预热：站内上线H5造势 === -->
+      <div class="jd-section">
+        <div class="jd-section-title">活动预热：站内上线H5造势</div>
+        <div class="ks-h5-row">
+          <div class="ks-h5-wish-wrap">
+            <div class="img-slot" id="ks-h5-wish-1"><img src="ks-h5-wish.jpg?v=2" alt="求吉许愿池H5"></div>
+            <div class="ks-h5-caption">站内许愿池H5</div>
+          </div>
+          <div class="ks-h5-ticket-wrap">
+            <div class="img-slot" id="ks-h5-ticket-1"><img src="ks-h5-ticket-new.jpg" alt="准烤证H5"></div>
+            <div class="ks-h5-caption">准烤证H5</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- === 活动现场：线下快闪集市 === -->
+      <div class="jd-section">
+        <div class="jd-section-title">活动现场：线下快闪集市</div>
+        <div class="ks-scene-scroll" id="ks-scene-scroll">
+          <div class="img-slot" id="ks-scene-1"><img src="ks-scene-1.jpg?v=2" alt="现场图 1"></div>
+          <div class="img-slot" id="ks-scene-2"><img src="ks-scene-2.jpg?v=2" alt="现场图 2"></div>
+          <div class="img-slot" id="ks-scene-3"><img src="ks-scene-3.jpg?v=2" alt="现场图 3"></div>
+          <div class="img-slot" id="ks-scene-4"><img src="ks-scene-4.jpg?v=2" alt="现场图 4"></div>
+          <div class="img-slot" id="ks-scene-5"><img src="ks-scene-5.jpg?v=2" alt="现场图 5"></div>
+          <div class="img-slot" id="ks-scene-6"><img src="ks-scene-6.jpg?v=2" alt="现场图 6"></div>
+          <div class="img-slot" id="ks-scene-7"><img src="ks-scene-7.jpg?v=2" alt="现场图 7"></div>
+          <div class="img-slot" id="ks-scene-8"><img src="ks-scene-8.jpg?v=2" alt="现场图 8"></div>
+        </div>
+        <div class="ks-scene-stats">
+          烧烤套餐兑换考生 <span class="num">1000+</span>　现场人数 <span class="num">7000+</span>
+        </div>
+      </div>
+
+      <!-- === Social传播：多渠道传播 === -->
+      <div class="jd-section">
+        <div class="jd-section-title">Social传播：多渠道传播</div>
+
+        <!-- 微博冲榜 -->
+        <div class="ks-social-section">
+          <div class="ks-tag-row" style="margin-bottom:8px"><span class="ks-tag-label">微博冲榜</span></div>
+          <div class="ks-weibo-wrap">
+            <div class="ks-weibo-imgs">
+              <div class="img-slot" id="ks-weibo-1"><img src="ks-weibo-new.jpg" alt="微博冲榜"></div>
+            </div>
+            <div class="ks-weibo-data">
+              <div>
+                <div class="ks-weibo-rank">热搜总NO.35、同城热搜NO.1</div>
+                <div class="ks-weibo-detail">#高考完第二天就去了淄博# 阅读量1.3亿，讨论量4791</div>
+              </div>
+              <div>
+                <div class="ks-weibo-rank">同城热搜NO.2</div>
+                <div class="ks-weibo-detail">#这个夏天淄博用准考证换准烤证# 阅读量3792.3w，讨论量2715</div>
+              </div>
+              <div>
+                <div class="ks-weibo-rank">同城热搜NO.3</div>
+                <div class="ks-weibo-detail">#近千名高考生到淄博免费吃烧烤# 阅读量116.3w，讨论量182</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KOC发酵 -->
+        <div class="ks-social-section">
+          <div class="ks-tag-row" style="margin-bottom:8px"><span class="ks-tag-label">KOC发酵</span></div>
+          <div class="ks-portrait-grid" id="ks-xhs-grid">
+            <div class="img-slot" id="ks-xhs-1"><img src="ks-xhs-1.jpg?v=2" alt="KOC 1"></div>
+            <div class="img-slot" id="ks-xhs-2"><img src="ks-xhs-2.jpg?v=2" alt="KOC 2"></div>
+            <div class="img-slot" id="ks-xhs-3"><img src="ks-xhs-3.jpg?v=2" alt="KOC 3"></div>
+            <div class="img-slot" id="ks-xhs-4"><img src="ks-xhs-4.jpg?v=2" alt="KOC 4"></div>
+          </div>
+        </div>
+
+        <!-- 公众号通稿 -->
+        <div class="ks-social-section">
+          <div class="ks-tag-row" style="margin-bottom:8px"><span class="ks-tag-label">公众号通稿</span></div>
+          <div class="ks-portrait-grid" id="ks-gzh-grid">
+            <div class="img-slot" id="ks-gzh-1"><a href="https://mp.weixin.qq.com/s/HNT7BUafzOyu6S7r1OrqwA" target="_blank" rel="noopener"><img src="ks-gzh-1.jpg?v=2" alt="公众号 1"></a></div>
+            <div class="img-slot" id="ks-gzh-2"><a href="https://mp.weixin.qq.com/s/Z8Xgya3-V0nk9dCLTXMYGQ" target="_blank" rel="noopener"><img src="ks-gzh-2.jpg?v=2" alt="公众号 2"></a></div>
+            <div class="img-slot" id="ks-gzh-3"><a href="https://mp.weixin.qq.com/s/_n1Hw8eyBOguS0orBsJ8rA" target="_blank" rel="noopener"><img src="ks-gzh-3.jpg?v=2" alt="公众号 3"></a></div>
+            <div class="img-slot" id="ks-gzh-4"><a href="https://mp.weixin.qq.com/s/5jskT3LvKoiDg0mQpvDHmA" target="_blank" rel="noopener"><img src="ks-gzh-4.jpg?v=2" alt="公众号 4"></a></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="ig-detail-overlay" id="ig-detail-overlay">
+  <div class="ig-detail-header">
+    <button class="sys-btn" onclick="closeIGDetail()">&#x250C;&#x252C;&#x2510;</button>
+    <span class="title-text">&#x1F4F1; IG Gallery.exe</span>
+    <div class="win-controls">
+      <button class="win-ctrl close" onclick="closeIGDetail()">&#x2715;</button>
+    </div>
+  </div>
+  <div class="ig-detail-body" id="ig-detail-body"></div>
+</div>
+
+<!-- ===== Tools Popup (Win95 dialog, centered) ===== -->
+<div id="tools-overlay-show">
+    <div class="profile-window">
+      <div class="profile-titlebar">
+        <button class="sys-btn" onclick="closeTools()">&#x250C;&#x252C;&#x2510;</button>
+        <span class="title-text">&#x1F9F0; Tools.exe</span>
+        <div class="win-controls">
+          <button class="win-ctrl close" onclick="closeTools()">&#x2715;</button>
+        </div>
+      </div>
+      <div class="profile-body" style="padding:0;background:#F4F1EB">
+        <!-- Toolkit header -->
+        <div class="toolkit-header">
+          <h2>Ai-toolkit</h2>
+        </div>
+        <!-- All skills flat list (no section labels) -->
+        <div class="toolkit-list">
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/last30days" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">last30days</span>
+            <span class="toolkit-desc">Reddit、X、YouTube、TikTok 等平台近30天的话题调研</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Research</span>
+              <span class="toolkit-tag">Trends</span>
+              <span class="toolkit-tag">Global</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/agent-reach" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">Agent-Reach</span>
+            <span class="toolkit-desc">AI Agent 直接读取 X、Reddit、YouTube、B站、小红书等平台内容</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Scraper</span>
+              <span class="toolkit-tag">Social</span>
+              <span class="toolkit-tag">Tool</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/marketingskills" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">marketingskills</span>
+            <span class="toolkit-desc">营销人技能包：转化率优化、写文案、SEO、数据分析</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Marketing</span>
+              <span class="toolkit-tag">Analytics</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/humanizer-zh" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">humanizer-zh</span>
+            <span class="toolkit-desc">去除中文文本中的 AI 生成痕迹</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Polish</span>
+              <span class="toolkit-tag">Humanize</span>
+              <span class="toolkit-tag">Chinese</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/humanizer" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">humanizer</span>
+            <span class="toolkit-desc">去除英文文本中的 AI 生成痕迹</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Polish</span>
+              <span class="toolkit-tag">Humanize</span>
+              <span class="toolkit-tag">English</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/opencli" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">OpenCLI</span>
+            <span class="toolkit-desc">给浏览器装上"手和脚"，让Agent直接操纵浏览器干活</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Automate</span>
+              <span class="toolkit-tag">Productivity</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/khazix-skills" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">khazix-skills</span>
+            <span class="toolkit-desc">卡兹克开源技能合集：文档自动同步、深度调研报告、写作风格模仿、AI 日报查询</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Diverse</span>
+              <span class="toolkit-tag">Research</span>
+              <span class="toolkit-tag">Daily</span>
+            </span>
+          </a>
+          <a href="https://github.com/GracieD1/toolkit-skills/tree/main/beautiful-html-templates" target="_blank" class="toolkit-row">
+            <span class="toolkit-name">html-templates</span>
+            <span class="toolkit-desc">32套HTML 幻灯片模板库</span>
+            <span class="toolkit-tags">
+              <span class="toolkit-tag">Templates</span>
+              <span class="toolkit-tag">Slides</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </div>
+</div>
+
+<div class="poster-overlay" id="poster-overlay">
+  <div class="proj-frame" id="proj-frame">
+    <!-- Titlebar -->
+    <div class="proj-titlebar">
+      <span class="title-text" id="proj-title">新奇特 · 1/6</span>
+      <div class="proj-close" onclick="closePoster()">&#x2715;</div>
+    </div>
+    
+    <!-- Screen area: 5:4, beige bg -->
+    <div class="proj-screen-area" id="proj-screen-area">
+      <img id="proj-screen-img" src="" alt="">
+      <div class="proj-nav proj-nav-l" onclick="projPrev()">&#x25C0;</div>
+      <div class="proj-nav proj-nav-r" onclick="projNext()">&#x25B6;</div>
+    </div>
+    
+    <!-- Filmstrip: dark gray reel with sprockets & all 34 thumbnails -->
+    <div class="proj-filmstrip-w">
+      <div class="proj-sprocket"></div>
+      <div class="proj-filmstrip" id="proj-filmstrip">
+        <div class="proj-film" id="proj-film"></div>
+      </div>
+      <div class="proj-sprocket"></div>
+    </div>
+    
+    <!-- Player controls: prev / play-pause / next + auto-play toggle -->
+    <div class="proj-player" id="proj-player">
+      <div style="display:flex;gap:3px;align-items:center">
+        <button class="proj-pbtn" id="proj-btn-prevcat" onclick="projPrevCat()">&#x23EE;</button>
+        <button class="proj-pbtn" id="proj-btn-prev" onclick="projPrev()">&#x25C0;</button>
+        <button class="proj-pbtn" id="proj-btn-play" onclick="projTogglePlay()">&#x25B6;</button>
+        <button class="proj-pbtn" id="proj-btn-next" onclick="projNext()">&#x25B6;</button>
+        <button class="proj-pbtn" id="proj-btn-nextcat" onclick="projNextCat()">&#x23ED;</button>
+      </div>
+      <span class="proj-auto-label" id="proj-auto-label" onclick="projTogglePlay()">&#x25B6; 自动轮播</span>
+    </div>
+    
+    <!-- Category tabs -->
+    <div class="proj-cats" id="proj-cats"></div>
+  </div>
+</div>
+
+<script>
+const URIS = {
+  "real-1": "ig-thumbs/real-1.jpg",
+  "real-2": "ig-thumbs/real-2.jpg",
+  "real-3": "ig-thumbs/real-3.jpg",
+  "real-4": "ig-thumbs/real-4.jpg",
+  "real-5": "ig-thumbs/real-5.jpg",
+  "real-6": "ig-thumbs/ig-video-real-6.jpg",
+  "real-7": "ig-thumbs/real-6.jpg",
+  "real-8": "ig-thumbs/real-7.jpg",
+  "real-9": "ig-thumbs/real-8.jpg",
+  "aigc-1": "ig-thumbs/aigc-1.jpg",
+  "aigc-2": "ig-thumbs/aigc-2.jpg",
+  "aigc-3": "ig-thumbs/aigc-3.jpg",
+  "aigc-4": "ig-thumbs/ig-video-aigc-4.jpg",
+  "aigc-5": "ig-thumbs/aigc-4.jpg",
+  "aigc-6": "ig-thumbs/aigc-5.jpg",
+  "aigc-7": "ig-thumbs/aigc-6.jpg"
+};
+const reals = [
+  {id:"real-1",url:"https://www.instagram.com/p/DT2yNj7Dm1k/"},
+  {id:"real-2",url:"https://www.instagram.com/p/DV8m_0_DNLv/"},
+  {id:"real-3",url:"https://www.instagram.com/reels/DTiFPQECrdj/"},
+  {id:"real-4",url:"https://www.instagram.com/p/DUQd3zKjafu/"},
+  {id:"real-5",url:"https://www.instagram.com/p/DSU71sICLjd/"},
+  {id:"real-6",url:"https://www.instagram.com/reel/DV11AveCaXm/?igsh=aWZyODRiNTVoa29i"},
+  {id:"real-7",url:"https://www.instagram.com/p/DWCz_UyEdSM/"},
+  {id:"real-8",url:"https://www.instagram.com/reels/DVYIJ6fASly/"},
+  {id:"real-9",url:"https://www.instagram.com/reel/DV8mxOSiA_S/"}
+];
+const aigcs = [
+  {id:"aigc-1",url:"https://www.instagram.com/p/DWYWqNtiRyJ/"},
+  {id:"aigc-2",url:"https://www.instagram.com/p/DUhtpkoCfAO/"},
+  {id:"aigc-3",url:"https://www.instagram.com/p/DT7fCvlF-Cj/"},
+  {id:"aigc-4",url:"https://www.instagram.com/p/DWALIf1CFfD"},
+  {id:"aigc-5",url:"https://www.instagram.com/reel/DWr7b7iDI9N/"},
+  {id:"aigc-6",url:"https://www.instagram.com/reels/DVTgVD3CSh7/"},
+  {id:"aigc-7",url:"https://www.instagram.com/p/DVxzuVwiZWr/"}
+];
+const allPosts = [...reals, ...aigcs];
+const filmstrip = document.getElementById("ig-filmstrip");
+const coverImg = document.getElementById("ig-featured-cover");
+
+coverImg.src = URIS["real-1"];
+allPosts.forEach(function(p,i){
+  var item = document.createElement("div");
+  item.className = "film-item" + (p.id==="real-1"?" active":"");
+  var img = document.createElement("img");
+  img.src = URIS[p.id];
+  img.alt = "";
+  img.loading = "lazy";
+  item.appendChild(img);
+  item.onclick = function(e){
+    e.stopPropagation();
+    var items = filmstrip.querySelectorAll(".film-item");
+    for(var j=0;j<items.length;j++) items[j].classList.remove("active");
+    item.classList.add("active");
+    coverImg.src = URIS[p.id];
+  };
+  filmstrip.appendChild(item);
+});
+var detailBody = document.getElementById("ig-detail-body");
+function makeCard(p){
+  var card = document.createElement("div");
+  card.className = "ig-card-detail";
+  var img = document.createElement("img");
+  img.className = "card-img";
+  img.src = URIS[p.id];
+  img.alt = "";
+  img.loading = "lazy";
+  var footer = document.createElement("div");
+  footer.className = "card-footer";
+  footer.innerHTML = "<span>&#x2764;&#xFE0F;</span><span>&#x1F517; Link</span>";
+  card.appendChild(img);
+  card.appendChild(footer);
+  card.onclick = function(){ window.open(p.url,"_blank"); };
+  return card;
+}
+function addPixelSection(labelText, items){
+  var label = document.createElement("div");
+  label.className = "pixel-label";
+  label.textContent = labelText;
+  detailBody.appendChild(label);
+  var row = document.createElement("div");
+  row.className = "scroll-row";
+  for(var i=0;i<items.length;i++) row.appendChild(makeCard(items[i]));
+  detailBody.appendChild(row);
+}
+addPixelSection("实拍作品", reals);
+var gap = document.createElement("div"); gap.style.height="6px"; detailBody.appendChild(gap);
+addPixelSection("AIGC 创意", aigcs);
+
+function updateClock(){
+  var d=new Date();
+  document.getElementById("clock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+updateClock();setInterval(updateClock,30000);
+var dragTarget=null,dOffX=0,dOffY=0;
+document.addEventListener("mousedown",function(e){
+  var tb=e.target.closest(".win-titlebar");if(!tb)return;
+  var w=tb.closest(".win")||tb.closest(".hero-window");if(!w)return;
+  var wins=document.querySelectorAll(".win");
+  var mz=0;for(var i=0;i<wins.length;i++){var z=parseInt(wins[i].style.zIndex)||0;if(z>mz)mz=z;}
+  w.style.zIndex=mz+1;w.classList.add("dragging");tb.classList.add("dragging");
+  var r=w.getBoundingClientRect();dragTarget=w;dOffX=e.clientX-r.left;dOffY=e.clientY-r.top;e.preventDefault();
+});
+document.addEventListener("mousemove",function(e){
+  if(!dragTarget)return;dragTarget.style.left=(e.clientX-dOffX)+"px";dragTarget.style.top=(e.clientY-dOffY)+"px";
+});
+document.addEventListener("mouseup",function(){
+  if(dragTarget){dragTarget.classList.remove("dragging");var tb=dragTarget.querySelector(".win-titlebar");if(tb)tb.classList.remove("dragging");dragTarget=null;}
+});
+function closeWindow(b){var w=b.closest(".win")||b.closest(".hero-window");if(!w)return;w.style.transition="opacity .25s,transform .25s";w.style.opacity="0";w.style.transform="scale(.95)";setTimeout(function(){w.style.display="none";},250);}
+
+
+// ======= HERO TYPEWRITER (desktop) =======
+var heroPhrases = ["Hello", "I'm Gracie", "Marketer", "Storyteller"];
+function runHeroTypewriter(){
+  var te=document.getElementById("hero-typing"),
+      cu=document.getElementById("hero-cursor");
+  if(!te) return;
+  var st=0, idx=0;
+  var LAST_PHRASE = heroPhrases.length-1; // index of Storyteller
+  te.textContent="";
+  function tick(){
+    var phrase = heroPhrases[st];
+    var len = phrase.length;
+    if(idx < len){
+      // typing
+      idx++;
+      te.textContent = phrase.slice(0, idx);
+      var delay = st===0 ? 80 : 70;
+      setTimeout(tick, delay);
+    } else {
+      // fully typed
+      if(st === LAST_PHRASE){
+        // Storyteller — done, stop
+        if(cu) cu.style.animation="";
+        setTimeout(function(){
+          te.textContent = "";
+          st=0; idx=0;
+          setTimeout(tick, 600);
+        }, 4000);
+        return;
+      }
+      // pause, then delete
+      if(cu) cu.style.animation="blink-cursor .25s step-end infinite";
+      setTimeout(function(){
+        if(cu) cu.style.animation="";
+        // delete phase
+        function del(){
+          if(idx > 0){
+            idx--;
+            te.textContent = te.textContent.slice(0, -1);
+            setTimeout(del, 40);
+          } else {
+            st++;
+            setTimeout(tick, 400);
+          }
+        }
+        del();
+      }, 1200);
+    }
+  }
+  tick();
+}
+setTimeout(runHeroTypewriter, 400);
+
+// ======= PROFILE INTRO TYPEWRITER (inside overlay) =======
+var introDone = false;
+function runIntro(){
+  var te=document.getElementById("typing-text"),
+      cu=document.getElementById("typing-cursor"),
+      is=document.getElementById("profile-intro"),
+      co=document.getElementById("profile-content");
+  if(!te) return;
+  var st=0, idx=0;
+  var LAST = heroPhrases.length-1;
+  te.textContent="";
+  function tick(){
+    var phrase = heroPhrases[st];
+    var len = phrase.length;
+    if(idx < len){
+      idx++;
+      te.textContent = phrase.slice(0, idx);
+      setTimeout(tick, 70);
+    } else {
+      if(st === LAST){
+        // Storyteller done — show content
+        setTimeout(function(){
+          is.classList.add("hidden");
+          co.classList.add("visible");
+          setTimeout(function(){ is.style.display="none"; }, 900);
+        }, 800);
+        return;
+      }
+      // pause, delete
+      if(cu) cu.style.animation="blink-cursor .25s step-end infinite";
+      setTimeout(function(){
+        if(cu) cu.style.animation="";
+        function del(){
+          if(idx > 0){
+            idx--;
+            te.textContent = te.textContent.slice(0, -1);
+            setTimeout(del, 40);
+          } else {
+            st++;
+            setTimeout(tick, 400);
+          }
+        }
+        del();
+      }, 1200);
+    }
+  }
+  tick();
+}
+
+// ======= EXPERIENCE GRID GALLERY =======
+var expData = [
+  {year:"2022", logo:"logos/bsh.png", name:"BSH", role:"Marketing Intern"},
+  {year:"2023", logo:"logos/xiaohongshu.png", name:"Xiaohongshu", role:"Commercial Planning Intern"},
+  {year:"2023", logo:"logos/nju.png", name:"Nanjing University", role:"Marketing"},
+  {year:"2023", logo:"logos/kuaishou.png", name:"Kuaishou", role:"Marketing Communications Intern"},
+  {year:"2024", logo:"logos/jd.svg", name:"JD.com", role:"Integrated Marketing Intern"},
+  {year:"2024", logo:"logos/hku.png", name:"The University of Hong Kong", role:"Marketing"},
+  {year:"2025\u20132026", logo:"logos/temu.png", name:"TEMU", role:"Overseas Creative Planning, Full-time"}
+];
+
+var activeIdx = 0;
+
+function renderExpGrid(){
+  var grid=document.getElementById("exp-grid");
+  var bar=document.getElementById("exp-year-bar");
+  if(!grid||!bar) return;
+  grid.innerHTML="";
+  bar.innerHTML="";
+  for(var i=0;i<expData.length;i++){
+    var d=expData[i];
+    var card=document.createElement("div");
+    card.className="exp-card"+(i===activeIdx?" active":"");
+    card.id="exp-gcard-"+i;
+    card.setAttribute('data-company', d.name.toLowerCase().replace(/[^a-z0-9]/g,''));
+    card.innerHTML='<div class="exp-logo-side"><img src="'+d.logo+'" alt="'+d.name+'"></div>'
+      +'<div class="exp-info-side">'
+      +'<div class="exp-name">'+d.name+'</div>'
+      +'<div class="exp-role">'+d.role+'</div>'
+      +'</div>';
+    card.dataset.idx=i;
+    card.onclick=function(){ setActiveExp(parseInt(this.dataset.idx)); };
+    grid.appendChild(card);
+    // Year button (one per card, shows year)
+    var btn=document.createElement("button");
+    btn.className="exp-yr-btn"+(i===activeIdx?" active":"");
+    btn.textContent=d.year;
+    btn.dataset.idx=i;
+    btn.onclick=function(){ setActiveExp(parseInt(this.dataset.idx)); };
+    bar.appendChild(btn);
+  }
+}
+
+function setActiveExp(idx){
+  if(idx<0||idx>=expData.length) return;
+  activeIdx=idx;
+  var cards=document.querySelectorAll("#exp-grid .exp-card");
+  for(var i=0;i<cards.length;i++) cards[i].classList.remove("active");
+  var c=document.getElementById("exp-gcard-"+idx);
+  if(c) c.classList.add("active");
+  var btns=document.querySelectorAll("#exp-year-bar .exp-yr-btn");
+  for(var i=0;i<btns.length;i++){
+    if(i===idx) btns[i].classList.add("active");
+    else btns[i].classList.remove("active");
+  }
+}
+
+function openProfile(){
+  document.getElementById("profile-overlay").classList.add("show");
+  document.getElementById("profile-intro").classList.add("hidden");
+  document.getElementById("profile-intro").style.display="none";
+  document.getElementById("profile-content").classList.add("visible");
+  renderExpGrid();
+}
+function closeProfile(){
+  document.getElementById("profile-overlay").classList.remove("show");
+}
+function openTools(){
+  document.getElementById("tools-overlay-show").classList.add("show");
+}
+function closeTools(){
+  document.getElementById("tools-overlay-show").classList.remove("show");
+}
+// ======= CAMPAIGN MANAGER =======
+function openCampaignDetail(id){document.getElementById(id).classList.add("show");}
+function closeCampaignDetail(id){document.getElementById(id).classList.remove("show");}
+function switchJDTab(el,tabId){document.querySelectorAll("#campaign-detail-jd .jd-tab").forEach(function(t){t.classList.remove("active");});document.querySelectorAll("#campaign-detail-jd .jd-tab-content").forEach(function(c){c.classList.remove("active");});el.classList.add("active");document.getElementById(tabId).classList.add("active");}
+function openIGDetail(){document.getElementById("ig-detail-overlay").classList.add("show");}
+function closeIGDetail(){document.getElementById("ig-detail-overlay").classList.remove("show");}
+
+// ======= CREATIVE POSTER =======
+// ===== Creative Poster — Projector (4:5, beige bg) =====
+var POSTER_DATA = {
+  novelty:{name:'新奇特',imgs:[1,2,3,4,5,6].map(function(i){return'creative-poster/novelty-'+i+'.jpg'}),labels:['创意设计·视觉张力','#潮流趋势','#美学灵感']},
+  remake:{name:'爆改名画',imgs:[1,2,3,4,5,6,7,8].map(function(i){return'creative-poster/remake-'+i+'.jpg'}),labels:['经典IP焕新','#艺术解构','#品牌跨界']},
+  direct:{name:'源头直发',imgs:['creative-poster/direct-1.jpg','creative-poster/direct-2.jpg','creative-poster/direct-3.jpg','creative-poster/direct-4.png','creative-poster/direct-5.jpg','creative-poster/direct-6.jpg','creative-poster/direct-7.jpg','creative-poster/direct-8.jpg'],labels:['好吃又好玩','#源头直发真便宜','#品味生活']},
+  crossDrink:{name:'跨品类×酒水',imgs:['creative-poster/cross-food-1.jpg','creative-poster/cross-food-2.jpg','creative-poster/cross-food-3.jpg','creative-poster/cross-food-4.jpg','creative-poster/cross-food-5.jpg','creative-poster/cross-food-6.jpg'],labels:['酒水创意','#场景营销','#餐饮风向']},
+  crossHealth:{name:'跨品类×健康',imgs:['creative-poster/cross-health-1.jpg','creative-poster/cross-health-2.jpg','creative-poster/cross-health-3.jpg','creative-poster/cross-health-4.jpg','creative-poster/cross-health-5.jpg','creative-poster/cross-health-6.jpg'],labels:['健康生活','#医药视觉','#内容营销']}
+};
+var POSTER_KEYS = ['novelty','remake','direct','crossDrink','crossHealth'];
+/* ===== Build flat ALL_POSTERS array ===== */
+var ALL_POSTERS = [];
+for(var _pk=0;_pk<POSTER_KEYS.length;_pk++){
+  var _key=POSTER_KEYS[_pk];
+  var _d=POSTER_DATA[_key];
+  for(var _i=0;_i<_d.imgs.length;_i++){
+    ALL_POSTERS.push({key:_key, idx:_i, src:_d.imgs[_i], name:_d.name});
+  }
+}
+var projGroup = 'novelty';
+var projIdx = 0;
+var projPlaying = false;
+var projTimer = null;
+var projFilmOffset = 0;
+var projFilmAutoTimer = null;
+
+/* ===== Open / Close ===== */
+function openPosterPolaroid(){
+  var o=document.getElementById('poster-overlay');
+  if(!o) return;
+  o.classList.add('show');
+  projGroup = POSTER_KEYS[0];
+  projIdx = 0;
+  projPlaying = false;
+  if(projTimer){clearInterval(projTimer);projTimer=null;}
+  renderProjTabs();
+  renderFilmstrip();
+  projGoTo(0);
+}
+
+function closePoster(){
+  stopFilmAutoScroll();
+  if(projTimer){clearInterval(projTimer);projTimer=null;projPlaying=false;}
+  var o=document.getElementById('poster-overlay');
+  if(o) o.classList.remove('show');
+}
+
+/* ===== Navigation ===== */
+function projPrev(){
+  var d=POSTER_DATA[projGroup];
+  var n = d.imgs.length;
+  projIdx = (projIdx - 1 + n) % n;
+  stopFilmAutoScroll();
+  updateFilmHighlights();
+  projGoTo(projIdx);
+  startFilmAutoScroll();
+}
+
+function projNext(){
+  var d=POSTER_DATA[projGroup];
+  var n = d.imgs.length;
+  projIdx = (projIdx + 1) % n;
+  stopFilmAutoScroll();
+  updateFilmHighlights();
+  projGoTo(projIdx);
+  startFilmAutoScroll();
+}
+
+function projPrevCat(){
+  stopFilmAutoScroll();
+  var ci = POSTER_KEYS.indexOf(projGroup);
+  ci = (ci - 1 + POSTER_KEYS.length) % POSTER_KEYS.length;
+  projGroup = POSTER_KEYS[ci];
+  projIdx = 0;
+  renderProjTabs();
+  updateFilmHighlights();
+  projGoTo(0);
+  scrollFilmToGroup();
+  startFilmAutoScroll();
+}
+
+function projNextCat(){
+  stopFilmAutoScroll();
+  var ci = POSTER_KEYS.indexOf(projGroup);
+  ci = (ci + 1) % POSTER_KEYS.length;
+  projGroup = POSTER_KEYS[ci];
+  projIdx = 0;
+  renderProjTabs();
+  updateFilmHighlights();
+  projGoTo(0);
+  scrollFilmToGroup();
+  startFilmAutoScroll();
+}
+
+function projGoTo(idx){
+  var d=POSTER_DATA[projGroup];
+  if(!d) return;
+  projIdx = (idx + d.imgs.length) % d.imgs.length;
+  // Update main image
+  var img=document.getElementById('proj-screen-img');
+  if(img) img.src = d.imgs[projIdx];
+  // Update title
+  var t=document.getElementById('proj-title');
+  if(t) t.textContent = d.name + ' \u00B7 ' + (projIdx+1) + '/' + d.imgs.length;
+  // Update filmstrip active
+  updateFilmHighlights();
+}
+
+/* ===== Tabs ===== */
+function renderProjTabs(){
+  var c=document.getElementById('proj-cats');
+  if(!c) return;
+  c.innerHTML = '';
+  for(var k=0;k<POSTER_KEYS.length;k++){
+    var key=POSTER_KEYS[k];
+    var d=POSTER_DATA[key];
+    var tab=document.createElement('div');
+    tab.className='proj-cat'+(key===projGroup?' active':'');
+    tab.setAttribute('data-key',key);
+    tab.textContent = d.name;
+    (function(kk){
+      tab.onclick = function(){projSwitchGroup(kk);};
+    })(key);
+    c.appendChild(tab);
+  }
+}
+
+function projSwitchGroup(key){
+  stopFilmAutoScroll();
+  projGroup = key;
+  projIdx = 0;
+  renderProjTabs();
+  updateFilmHighlights();
+  projGoTo(0);
+  scrollFilmToGroup();
+  startFilmAutoScroll();
+}
+
+/* ===== Filmstrip — all 34 posters rendered once ===== */
+function renderFilmstrip(){
+  var film=document.getElementById('proj-film');
+  if(!film) return;
+  film.innerHTML = '';
+  for(var i=0;i<ALL_POSTERS.length;i++){
+    var p=ALL_POSTERS[i];
+    var item=document.createElement('div');
+    item.className='proj-film-item';
+    item.setAttribute('data-pkey',p.key);
+    item.setAttribute('data-pidx',p.idx);
+    var img=document.createElement('img');
+    img.src = p.src;
+    img.alt='';
+    img.draggable=false;
+    img.loading='lazy';
+    item.appendChild(img);
+    (function(pk,pi){
+      item.onclick=function(){
+        stopFilmAutoScroll();
+        if(pk !== projGroup){
+          projGroup = pk;
+          projIdx = pi;
+          renderProjTabs();
+          updateFilmHighlights();
+          projGoTo(0);
+        } else {
+          projIdx = pi;
+          updateFilmHighlights();
+          projGoTo(projIdx);
+        }
+        startFilmAutoScroll();
+      };
+    })(p.key,p.idx);
+    film.appendChild(item);
+  }
+  updateFilmHighlights();
+  // Reset scroll offset
+  projFilmOffset = 0;
+  applyFilmOffset();
+}
+
+function updateFilmHighlights(){
+  var items=document.querySelectorAll('#proj-film .proj-film-item');
+  for(var i=0;i<items.length;i++){
+    var key=items[i].getAttribute('data-pkey');
+    var gidx=parseInt(items[i].getAttribute('data-pidx'));
+    items[i].classList.remove('dim','bright','active');
+    if(key === projGroup && gidx === projIdx){
+      items[i].classList.add('active');
+    } else if(key === projGroup){
+      items[i].classList.add('bright');
+    } else {
+      items[i].classList.add('dim');
+    }
+  }
+}
+
+function applyFilmOffset(){
+  var film=document.getElementById('proj-film');
+  if(!film) return;
+  film.style.transform = 'translateX(-'+projFilmOffset+'px)';
+}
+
+function scrollFilmToGroup(){
+  var film=document.getElementById('proj-film');
+  var container=document.getElementById('proj-filmstrip');
+  if(!film||!container) return;
+  var visible=container.offsetWidth||300;
+  // Find first and last item of current group
+  var firstIdx=-1, lastIdx=-1;
+  for(var i=0;i<ALL_POSTERS.length;i++){
+    if(ALL_POSTERS[i].key===projGroup){
+      if(firstIdx<0) firstIdx=i;
+      lastIdx=i;
+    }
+  }
+  if(firstIdx<0) return;
+  // Position group at center of visible area
+  var targetCenter = (firstIdx*FILM_STEP + lastIdx*FILM_STEP+FILM_STEP) / 2;
+  projFilmOffset = Math.max(0, targetCenter - visible/2);
+  var totalW = ALL_POSTERS.length * FILM_STEP;
+  if(projFilmOffset + visible > totalW) projFilmOffset = totalW - visible;
+  if(projFilmOffset < 0) projFilmOffset = 0;
+  applyFilmOffset();
+}
+
+/* ===== Auto-scroll — full 34-item filmstrip ===== */
+var FILM_STEP = 43;
+function startFilmAutoScroll(){
+  stopFilmAutoScroll();
+  projFilmAutoTimer = setInterval(function(){
+    var totalW = ALL_POSTERS.length * FILM_STEP;
+    var container = document.getElementById('proj-filmstrip');
+    var visible = container ? container.offsetWidth : 300;
+    projFilmOffset += FILM_STEP;
+    if(projFilmOffset + visible > totalW) projFilmOffset = 0;
+    applyFilmOffset();
+  }, 2500);
+}
+
+function stopFilmAutoScroll(){
+  if(projFilmAutoTimer){
+    clearInterval(projFilmAutoTimer);
+    projFilmAutoTimer = null;
+  }
+}
+
+/* ===== Play Toggle — light blue / dark blue toggle ===== */
+function projTogglePlay(){
+  var btn=document.getElementById('proj-btn-play');
+  var auto=document.getElementById('proj-auto-label');
+  if(projPlaying){
+    // Stop
+    if(projTimer) clearInterval(projTimer);
+    projTimer = null;
+    projPlaying = false;
+    if(btn){btn.classList.remove('active');btn.innerHTML='\u25B6';}
+    if(auto){auto.classList.remove('active');auto.innerHTML='\u25B6 自动轮播';}
+  } else {
+    // Start
+    projTimer = setInterval(function(){projNext();}, 3500);
+    projPlaying = true;
+    if(btn){btn.classList.add('active');btn.innerHTML='\u25A0';}
+    if(auto){auto.classList.add('active');auto.innerHTML='\u25A0 停止轮播';}
+  }
+}
+
+// Ensure poster icon click works
+// Reliable click handler via event delegation on #desktop
+(function(){
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    // Check if click is on poster-icon or its children
+    if(t.closest && t.closest('#poster-icon')){
+      e.preventDefault();
+      openPosterPolaroid();
+      return;
+    }
+    // Check if click is on task-open-poster button
+    if(t.classList && t.classList.contains('task-open-poster')){
+      openPosterPolaroid();
+      return;
+    }
+  });
+  // Also defer to the icon's onclick for safety
+// Desktop icon drag support (Creative Poster icon)
+var dIcon=null,dStart=null;
+document.addEventListener("mousedown",function(e){
+  var di=e.target.closest(".desktop-icon");if(!di)return;
+  var r=di.getBoundingClientRect();
+  dIcon=di;dStart={x:e.clientX-r.left,y:e.clientY-r.top};
+  di.style.left=r.left+"px";di.style.top=r.top+"px";di.style.right="auto";di.style.bottom="auto";
+  e.preventDefault();
+});
+document.addEventListener("mousemove",function(e){
+  if(!dIcon)return;
+  dIcon.style.left=(e.clientX-dStart.x)+"px";dIcon.style.top=(e.clientY-dStart.y)+"px";
+});
+document.addEventListener("mouseup",function(){dIcon=null;dStart=null;});
+
+  var icon=document.getElementById('poster-icon');
+  if(icon) icon.onclick=function(e){e.preventDefault();openPosterPolaroid();return false;};
+  var tIcon=document.getElementById('tools-icon');
+  if(tIcon) tIcon.onclick=function(e){e.preventDefault();openTools();return false;};
+})();
+
+// Boot screen animation
+(function(){
+  var bar=document.getElementById('boot-bar');
+  var screen=document.getElementById('boot-screen');
+  if(!bar||!screen)return;
+  var start=performance.now(),duration=900;
+  function step(now){
+    var elapsed=now-start;
+    var p=Math.min(elapsed/duration,1);
+    // Ease-out: slows toward end
+    var eased=1-Math.pow(1-p,1.5);
+    bar.style.width=(eased*100)+'%';
+    if(p<1) requestAnimationFrame(step);
+    else setTimeout(function(){screen.classList.add('fade-out')},120);
+  }
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
