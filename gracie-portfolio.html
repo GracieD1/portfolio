@@ -47,8 +47,8 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'IBM Plex Sans',sys
 .taskbar{position:fixed;bottom:0;left:0;right:0;height:32px;background:var(--titlebar);border-top:2.5px solid var(--accent);display:flex;align-items:center;padding:0 6px;z-index:999;filter:url(#rough-edge)}
 .taskbar .start-btn{background:var(--accent);color:#fff;border:none;font-family:'VT323',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.15em;padding:2px 12px;cursor:pointer;height:24px;line-height:24px}
 .taskbar .task-items{display:flex;gap:2px;margin-left:8px;flex:1}
-.taskbar .task-item{background:var(--card);border:1px solid color-mix(in srgb,var(--accent)25%,transparent);font-family:'VT323',monospace;font-size:10px;padding:2px 8px;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;height:24px;display:flex;align-items:center;color:var(--ink)}
-.taskbar .task-item.active{background:var(--titlebar-active)}
+.taskbar .task-item{background:var(--card);border:2px outset #fff;font-family:'VT323',monospace;font-size:10px;padding:2px 8px;cursor:pointer;text-transform:uppercase;letter-spacing:.1em;height:24px;display:flex;align-items:center;color:var(--ink)}
+.taskbar .task-item.active{background:#000DCC;color:#fff;border:2px inset #000080;font-weight:600}
 .taskbar .clock{font-family:'VT323',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-dark);margin-left:auto}
 .profile-overlay{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.5);display:none;overflow-y:auto}
 .profile-overlay.show{display:block}
@@ -451,6 +451,308 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'IBM Plex Sans',sys
 .proj-cat.active{background:#000DCC;color:#fff;font-weight:600;border:2px inset #000080}
 .proj-cat:hover{filter:brightness(0.95)}
 
+/* ===== Contact Me marquee window ===== */
+.contact-win.win{width:400px;min-width:400px;max-width:400px;height:auto!important;filter:none;will-change:left,top}
+.contact-win .win-body{overflow:hidden;padding:0;display:flex;flex-direction:column}
+.contact-marquee{white-space:nowrap;overflow:hidden;padding:22px 24px;font-family:'VT323',monospace;font-size:30px;color:#000DCC;letter-spacing:.08em;display:flex;align-items:center;min-height:50px}
+.contact-marquee .scroll-wrap{display:inline-flex;align-items:center;gap:14px;animation:contact-scroll 7s linear infinite;padding-left:40px}
+.contact-win.dragging .contact-marquee .scroll-wrap{animation-play-state:paused}
+.contact-marquee .star-img{height:0.8em;width:auto;display:block;flex-shrink:0}
+/* Contact details — shown on hover/tap */
+.contact-details{display:none;border-top:2px solid #fff;border-bottom:2px solid #888;background:#F7F6F1;padding:10px 20px}
+.contact-win.show-details .contact-details,
+.contact-win:not(.dragging):hover .contact-details{display:block!important}
+.contact-win.dragging .contact-details{display:none!important}
+.contact-row{display:flex;align-items:center;gap:8px;padding:5px 0;font-family:'VT323',monospace;font-size:15px;color:#000DCC}
+.contact-row+.contact-row{border-top:1px solid #ddd}
+.contact-row .ci{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.contact-row .cv{flex:1;color:#000DCC;text-decoration:underline;text-decoration-style:dotted;cursor:pointer}
+.contact-row .email-badge{height:32px;width:auto;display:block;cursor:pointer}
+.contact-row .cv:hover{color:#1A2AFF}
+.contact-copy{font-family:'VT323',monospace;font-size:11px;padding:1px 10px 2px;background:#B6CBFA;border:2px outset #fff;cursor:pointer;color:#000DCC;flex-shrink:0;letter-spacing:.05em;line-height:1.4}
+.contact-copy:active{border-style:inset}
+@keyframes contact-scroll{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+
+/* ====================================================
+   MOBILE RESPONSIVE — stacked card layout for small screens
+   ==================================================== */
+@media (max-width: 768px) {
+  /* 1. Let the page scroll */
+  html, body {
+    overflow: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+  }
+  body {
+    user-select: auto !important;
+  }
+
+  /* 2. Desktop container scrollable */
+  .desktop {
+    height: auto !important;
+    min-height: 100vh;
+    overflow: visible !important;
+    background-size: 12px 12px !important;
+    padding-bottom: 40px;
+  }
+
+  /* 3. All absolutely-positioned windows stack vertically */
+  .win, .hero-window {
+    position: static !important;
+    width: 92% !important;
+    max-width: 420px !important;
+    height: auto !important;
+    margin: 14px auto !important;
+    transform: none !important;
+    z-index: auto !important;
+    box-shadow: 2px 2px 0 color-mix(in srgb, var(--accent)10%, transparent) !important;
+  }
+
+  .contact-win.win{min-width:unset;filter:url(#rough-edge)}
+
+  /* IG gallery window needs min-height for the cover */
+  .win .ig-gallery-wrap {
+    min-height: 280px;
+  }
+
+  /* Campaigns window body */
+  .win-body {
+    min-height: 60px;
+  }
+
+  /* 4. Hide desktop icons — use taskbar instead */
+  .desktop-icon {
+    display: none !important;
+  }
+
+  /* 5. Hero typewriter window */
+  .hero-window {
+    margin-top: 16px !important;
+  }
+  .hero-container {
+    padding: 20px 16px !important;
+  }
+  .hero-text {
+    font-size: clamp(22px, 7vw, 42px) !important;
+    white-space: nowrap !important;
+  }
+  .hero-hover-tip {
+    display: none !important;
+  }
+  .hero-window:hover .hero-hover-tip {
+    opacity: 0 !important;
+  }
+
+  /* 6. About page: stack photo + bio vertically */
+  .about-top {
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 20px !important;
+  }
+  .about-bio {
+    max-width: 100% !important;
+  }
+  .about-photo {
+    order: -1;
+  }
+
+  /* 7. Experience section */
+  .exp-grid {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .exp-grid .exp-card {
+    width: clamp(100px, 30vw, 140px) !important;
+    padding: 12px 8px 10px !important;
+  }
+  .exp-card .exp-logo-side {
+    width: 40px !important;
+    height: 40px !important;
+  }
+  .exp-card[data-company="bsh"] .exp-logo-side,
+  .exp-card[data-company="kuaishou"] .exp-logo-side,
+  .exp-card[data-company="theuniversityofhongkong"] .exp-logo-side {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  /* 8. Taskbar fixed at bottom */
+  .taskbar {
+    position: fixed !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
+  }
+  .taskbar .task-item {
+    font-size: 9px !important;
+    padding: 2px 5px !important;
+  }
+
+  /* 9. Profile overlay — full screen */
+  .profile-overlay .profile-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    min-height: 100vh;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  .profile-body {
+    padding: 24px 5% !important;
+  }
+  .greeting-line {
+    font-size: clamp(36px, 8vw, 60px) !important;
+  }
+
+  /* 10. Campaign detail windows */
+  .campaign-detail-win {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    min-height: 100vh;
+    border: none !important;
+  }
+  .campaign-detail-body {
+    padding: 16px 12px !important;
+  }
+  .jd-phones {
+    gap: 16px !important;
+  }
+  .jd-phone {
+    width: 140px !important;
+  }
+  .jd-phone-inner {
+    width: 132px !important;
+  }
+  .jd-data-cards {
+    gap: 8px !important;
+  }
+  .jd-data-card {
+    min-width: 120px !important;
+    padding: 10px 12px !important;
+  }
+  .jd-tab {
+    font-size: 11px !important;
+    padding: 6px 10px !important;
+  }
+
+  /* 11. Instagram overlay */
+  .ig-detail-overlay.show {
+    border: none !important;
+  }
+  .ig-detail-body {
+    padding: 12px !important;
+  }
+  .ig-card-detail {
+    width: 180px !important;
+  }
+
+  /* 12. Kuaishou / 小红书记录页 */
+  .ks-weibo-wrap {
+    flex-direction: column !important;
+  }
+  .ks-portrait-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  .ks-h5-row {
+    flex-direction: column !important;
+  }
+
+  /* 13. Poster projector */
+  .proj-frame {
+    width: 100% !important;
+    max-width: 100% !important;
+    border: none !important;
+    min-height: 100vh;
+  }
+  .proj-screen-area {
+    aspect-ratio: 4/5 !important;
+  }
+  .proj-cat {
+    font-size: 9px !important;
+    padding: 4px 2px !important;
+  }
+
+  /* 14. Timeline */
+  .tl-track {
+    padding: 0 4px !important;
+  }
+  .tl-node {
+    min-width: 100px !important;
+    padding: 0 4px !important;
+  }
+
+  /* 15. Toolkit popup */
+  #tools-overlay-show .profile-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh;
+  }
+  .toolkit-name {
+    font-size: 16px !important;
+    min-width: 100px !important;
+  }
+  .toolkit-tag {
+    font-size: 11px !important;
+    padding: 1px 6px !important;
+  }
+
+  /* 16. Campaign folder items — bigger touch targets */
+  .campaign-folder {
+    padding: 14px 12px !important;
+    min-height: 48px;
+  }
+  .ig-cover-section {
+    min-height: 250px;
+  }
+
+  /* 17. Win95 scrollbar fallback for touch */
+  .win-body::-webkit-scrollbar,
+  .scroll-row::-webkit-scrollbar,
+  .ig-filmstrip::-webkit-scrollbar {
+    width: 4px !important;
+    height: 4px !important;
+  }
+
+  /* 18. Hover effects disabled on mobile */
+  .win:hover:not(.dragging):not(.no-hover) {
+    transform: none !important;
+  }
+  .hero-window:hover .hero-hover-tip {
+    opacity: 0 !important;
+  }
+  .ig-card-detail:hover .card-img {
+    transform: none !important;
+  }
+  .ig-card-detail:hover {
+    transform: none !important;
+  }
+}
+
+/* Small phone refinements */
+@media (max-width: 420px) {
+  .win, .hero-window {
+    width: 96% !important;
+    margin: 10px auto !important;
+  }
+  .hero-text {
+    font-size: 20px !important;
+  }
+  .toolkit-row {
+    padding: 8px 10px !important;
+  }
+  .toolkit-name {
+    font-size: 14px !important;
+    min-width: 80px !important;
+  }
+  .jd-phone {
+    width: 120px !important;
+  }
+  .jd-phone-inner {
+    width: 112px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -538,6 +840,30 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'IBM Plex Sans',sys
     </div>
   </div>
 
+  <!-- Contact Me window -->
+  <div class="win no-hover contact-win" style="left:8%;bottom:64px;width:400px;z-index:22">
+    <div class="win-titlebar" data-drag="true">
+      <span class="title-text">&#x2709; Contact.exe</span>
+      <button class="win-btn" onclick="closeWindow(this)">&#x00D7;</button>
+    </div>
+    <div class="win-body" style="overflow:hidden;padding:0">
+      <div class="contact-marquee">
+        <span class="scroll-wrap"><img src="contact-star-cutout.png" class="star-img" alt=""><img src="contact-star-cutout.png" class="star-img" alt=""> Contact Me Now <img src="contact-star-cutout.png" class="star-img" alt=""><img src="contact-star-cutout.png" class="star-img" alt=""></span>
+      </div>
+      <div class="contact-details">
+        <div class="contact-row">
+          <a href="mailto:gracie1d@163.com"><img src="gracie_email_badge.png" class="email-badge" alt="gracie1d@163.com"></a>
+          <button class="contact-copy" data-copy="gracie1d@163.com">Copy</button>
+        </div>
+        <div class="contact-row">
+          <span class="ci">&#128222;</span>
+          <a class="cv" href="tel:17737579999">177-3757-9999</a>
+          <button class="contact-copy" data-copy="17737579999">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Creative Poster desktop icon -->
   <div class="desktop-icon" id="poster-icon" data-open="poster" style="right:24%;bottom:140px;z-index:30">
     <img src="creative-poster-icon.png" style="width:288px;height:auto;display:block;pointer-events:none">
@@ -551,10 +877,11 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:'IBM Plex Sans',sys
   </div>
 
   <div class="taskbar">
-    <button class="start-btn" onclick="openProfile()">Start</button>
+    <button class="start-btn" onclick="goDesktop()" id="task-start">Start</button>
     <div class="task-items">
-      <div class="task-item" onclick="openProfile()">&#x1F464; About Gracie</div>
-      <div class="task-item task-open-poster" style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:4px"><img src="creative-poster-icon.png" style="width:16px;height:16px;display:block"> Poster</div>
+      <div class="task-item" onclick="openProfile()" id="task-about">&#x1F464; About Gracie</div>
+      <div class="task-item task-open-poster" onclick="openPosterPolaroid()" id="task-poster" style="cursor:pointer;font-weight:700;display:flex;align-items:center;gap:4px"><img src="creative-poster-icon.png" style="width:16px;height:16px;display:block"> Poster</div>
+      <div class="task-item" onclick="openTools()" id="task-tools" style="cursor:pointer;display:flex;align-items:center;gap:4px">🧰 Tools</div>
     </div>
     <span class="clock" id="clock">00:00</span>
   </div>
@@ -1119,20 +1446,39 @@ function updateClock(){
   document.getElementById("clock").textContent=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
 updateClock();setInterval(updateClock,30000);
-var dragTarget=null,dOffX=0,dOffY=0;
+var dragTarget=null,dOffX=0,dOffY=0,dragBaseLeft=0,dragBaseTop=0;
 document.addEventListener("mousedown",function(e){
   var tb=e.target.closest(".win-titlebar");if(!tb)return;
   var w=tb.closest(".win")||tb.closest(".hero-window");if(!w)return;
   var wins=document.querySelectorAll(".win");
   var mz=0;for(var i=0;i<wins.length;i++){var z=parseInt(wins[i].style.zIndex)||0;if(z>mz)mz=z;}
   w.style.zIndex=mz+1;w.classList.add("dragging");tb.classList.add("dragging");
-  var r=w.getBoundingClientRect();dragTarget=w;dOffX=e.clientX-r.left;dOffY=e.clientY-r.top;e.preventDefault();
+  // Parse any existing transform to preserve accumulated position
+  var mt=(w.style.transform||'').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+  var ex=mt?parseFloat(mt[1]):0,ey=mt?parseFloat(mt[2]):0;
+  var r=w.getBoundingClientRect();
+  dragTarget=w;dOffX=e.clientX-r.left;dOffY=e.clientY-r.top;
+  dragBaseLeft=r.left-ex;dragBaseTop=r.top-ey;
+  e.preventDefault();
 });
 document.addEventListener("mousemove",function(e){
-  if(!dragTarget)return;dragTarget.style.left=(e.clientX-dOffX)+"px";dragTarget.style.top=(e.clientY-dOffY)+"px";
+  if(!dragTarget)return;
+  var dx=(e.clientX-dOffX)-dragBaseLeft;
+  var dy=(e.clientY-dOffY)-dragBaseTop;
+  dragTarget.style.transform="translate("+dx+"px,"+dy+"px)";
 });
 document.addEventListener("mouseup",function(){
-  if(dragTarget){dragTarget.classList.remove("dragging");var tb=dragTarget.querySelector(".win-titlebar");if(tb)tb.classList.remove("dragging");dragTarget=null;}
+  if(!dragTarget)return;
+  // For windows with hover transform (no .no-hover), flush transform to left/top
+  // For .no-hover windows (contact), keep transform to avoid layout shifts
+  if(!dragTarget.classList.contains("no-hover")){
+    var m=dragTarget.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+    if(m){dragTarget.style.left=(dragBaseLeft+parseFloat(m[1]))+"px";dragTarget.style.top=(dragBaseTop+parseFloat(m[2]))+"px";}
+    dragTarget.style.transform="";
+  }
+  dragTarget.classList.remove("dragging");
+  var tb=dragTarget.querySelector(".win-titlebar");if(tb)tb.classList.remove("dragging");
+  dragTarget=null;
 });
 function closeWindow(b){var w=b.closest(".win")||b.closest(".hero-window");if(!w)return;w.style.transition="opacity .25s,transform .25s";w.style.opacity="0";w.style.transform="scale(.95)";setTimeout(function(){w.style.display="none";},250);}
 
@@ -1296,21 +1642,43 @@ function setActiveExp(idx){
   }
 }
 
+/* ===== Taskbar state management ===== */
+function goDesktop(){
+  // Close all overlays — return to desktop
+  closeProfile();
+  closePoster();
+  closeTools();
+  updateTaskbarState();
+}
+
+function updateTaskbarState(){
+  var about = document.getElementById('task-about');
+  var poster = document.getElementById('task-poster');
+  var tools = document.getElementById('task-tools');
+  if(about) about.classList.toggle('active', document.getElementById('profile-overlay').classList.contains('show'));
+  if(poster) poster.classList.toggle('active', document.getElementById('poster-overlay').classList.contains('show'));
+  if(tools) tools.classList.toggle('active', document.getElementById('tools-overlay-show').classList.contains('show'));
+}
+
 function openProfile(){
   document.getElementById("profile-overlay").classList.add("show");
   document.getElementById("profile-intro").classList.add("hidden");
   document.getElementById("profile-intro").style.display="none";
   document.getElementById("profile-content").classList.add("visible");
   renderExpGrid();
+  updateTaskbarState();
 }
 function closeProfile(){
   document.getElementById("profile-overlay").classList.remove("show");
+  updateTaskbarState();
 }
 function openTools(){
   document.getElementById("tools-overlay-show").classList.add("show");
+  updateTaskbarState();
 }
 function closeTools(){
   document.getElementById("tools-overlay-show").classList.remove("show");
+  updateTaskbarState();
 }
 // ======= CAMPAIGN MANAGER =======
 function openCampaignDetail(id){document.getElementById(id).classList.add("show");}
@@ -1357,6 +1725,7 @@ function openPosterPolaroid(){
   renderProjTabs();
   renderFilmstrip();
   projGoTo(0);
+  updateTaskbarState();
 }
 
 function closePoster(){
@@ -1364,6 +1733,7 @@ function closePoster(){
   if(projTimer){clearInterval(projTimer);projTimer=null;projPlaying=false;}
   var o=document.getElementById('poster-overlay');
   if(o) o.classList.remove('show');
+  updateTaskbarState();
 }
 
 /* ===== Navigation ===== */
@@ -1596,11 +1966,7 @@ function projTogglePlay(){
       openPosterPolaroid();
       return;
     }
-    // Check if click is on task-open-poster button
-    if(t.classList && t.classList.contains('task-open-poster')){
-      openPosterPolaroid();
-      return;
-    }
+
   });
   // Also defer to the icon's onclick for safety
 // Desktop icon drag support (Creative Poster icon)
@@ -1622,6 +1988,120 @@ document.addEventListener("mouseup",function(){dIcon=null;dStart=null;});
   if(icon) icon.onclick=function(e){e.preventDefault();openPosterPolaroid();return false;};
   var tIcon=document.getElementById('tools-icon');
   if(tIcon) tIcon.onclick=function(e){e.preventDefault();openTools();return false;};
+})();
+
+/* ==========================================
+   MOBILE ENHANCEMENTS — touch support + auto-layout
+   ========================================== */
+(function(){
+  var isMobile = window.innerWidth <= 768;
+
+  function applyMobileLayout() {
+    isMobile = window.innerWidth <= 768;
+    if (!isMobile) return;
+
+    // Stack windows: set them as static positioned blocks
+    var wins = document.querySelectorAll('.win, .hero-window');
+    wins.forEach(function(w) {
+      w.style.position = 'static';
+      w.style.transform = 'none';
+      w.style.margin = '14px auto';
+    });
+  }
+
+  // Run on load and resize
+  applyMobileLayout();
+  window.addEventListener('resize', applyMobileLayout);
+
+  // Touch event support for dragging (desktop mode only)
+  if (!('ontouchstart' in window)) return;
+
+  // Touch-to-open for hero window (tap opens profile)
+  var heroWin = document.querySelector('.hero-window');
+  if (heroWin) {
+    heroWin.addEventListener('touchend', function(e) {
+      // Only if not scrolled
+      openProfile();
+    });
+  }
+
+  // Drag windows via touch (mainly for tablet)
+  var dragTouchTarget = null, tOffX = 0, tOffY = 0, tBaseLeft = 0, tBaseTop = 0;
+
+  document.addEventListener('touchstart', function(e) {
+    if (window.innerWidth <= 768) return;
+    var tb = e.target.closest('.win-titlebar');
+    if (!tb) return;
+    var w = tb.closest('.win') || tb.closest('.hero-window');
+    if (!w) return;
+    var touch = e.touches[0];
+    var mt = (w.style.transform||'').match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+    var ex = mt ? parseFloat(mt[1]) : 0, ey = mt ? parseFloat(mt[2]) : 0;
+    var r = w.getBoundingClientRect();
+    dragTouchTarget = w;
+    tOffX = touch.clientX - r.left;
+    tOffY = touch.clientY - r.top;
+    tBaseLeft = r.left - ex;
+    tBaseTop = r.top - ey;
+    var wins = document.querySelectorAll('.win');
+    var mz = 0;
+    wins.forEach(function(ww) {
+      var z = parseInt(ww.style.zIndex) || 0;
+      if (z > mz) mz = z;
+    });
+    w.style.zIndex = mz + 1;
+    w.classList.add('dragging');
+    tb.classList.add('dragging');
+  }, { passive: true });
+
+  document.addEventListener('touchmove', function(e) {
+    if (!dragTouchTarget) return;
+    if (window.innerWidth <= 768) return;
+    var touch = e.touches[0];
+    var dx = (touch.clientX - tOffX) - tBaseLeft;
+    var dy = (touch.clientY - tOffY) - tBaseTop;
+    dragTouchTarget.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+  }, { passive: true });
+
+  document.addEventListener('touchend', function() {
+    if (!dragTouchTarget) return;
+    // For windows with hover transform, flush transform to left/top
+    if (!dragTouchTarget.classList.contains('no-hover')) {
+      var m = dragTouchTarget.style.transform.match(/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/);
+      if (m) {
+        dragTouchTarget.style.left = (tBaseLeft + parseFloat(m[1])) + 'px';
+        dragTouchTarget.style.top = (tBaseTop + parseFloat(m[2])) + 'px';
+      }
+      dragTouchTarget.style.transform = '';
+    }
+    dragTouchTarget.classList.remove('dragging');
+    var tb = dragTouchTarget.querySelector('.win-titlebar');
+    if (tb) tb.classList.remove('dragging');
+    dragTouchTarget = null;
+  });
+
+  // Contact details — mobile toggle (desktop hover handled via CSS)
+  (function(){
+    try{
+    var cw=document.querySelector('.contact-win');
+    if(!cw)return;
+    // Only needed on mobile (≤768px): tap to toggle show-details class
+    var isDesktop=window.innerWidth>768;
+    window.addEventListener('resize',function(){isDesktop=window.innerWidth>768;});
+    document.addEventListener('click',function(e){
+      if(isDesktop)return;
+      var w=e.target.closest('.contact-win');
+      if(!w)return;
+      if(e.target.closest('.win-btn')||e.target.closest('.contact-copy')||e.target.closest('.cv'))return;
+      w.classList.toggle('show-details');
+    });
+    }catch(e){}
+  })();
+
+  // Fix double-tap zoom on touch devices — allow interaction
+  // (viewport already has user-scalable=no, but ensure tap targets work)
+  var allClicks = document.querySelectorAll('[onclick]');
+  // No changes needed — onclick works via touch already
 })();
 
 // Boot screen animation
